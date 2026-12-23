@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add a dependency-free installer run with `npx --allow-git=all github:jasonyang-ee/skills`, so installing no longer depends on a third-party skills CLI or the npm registry. A full-screen menu (or flags, for scripts) installs, updates, lists, and uninstalls skills in `.agents/skills`, `.claude/skills`, or both, for the current project or globally, as independent copies or as one copy with links.
+- The installer shows its full plan before writing, records what it installed, and treats anything you edited or another tool installed as a conflict that is left alone unless you pass `--force`. Uninstall never removes content it did not install.
+
+### Changed
+
+- The README now leads with the new installer. The plugin marketplace and `npx skills add` remain as alternative install paths.
+
 ### Fixed
 
 - Let an already-authorized review, cleanup, and remediation planning chain supersede a failed cycle without asking again, preserving findings and unfinished work before reset. Recheck prior review findings and continue directly into the new plan.

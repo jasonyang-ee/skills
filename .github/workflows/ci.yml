@@ -38,3 +38,9 @@ jobs:
       - run: npm ci
 
       - run: npm test
+
+      # The path users take: npm fetches the package from git and runs its bin.
+      # --allow-git=all is what npm 12+ needs and what older versions accept.
+      - name: Run the installer through npx from git
+        if: runner.os == 'Linux'
+        run: npx --yes --allow-git=all "git+file://$PWD#$(git rev-parse HEAD)" list

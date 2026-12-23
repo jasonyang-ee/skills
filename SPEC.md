@@ -5,7 +5,7 @@ Durable truth only. Add sparingly; correct/prune on evidence. A violated require
 Address V2 as §V.2. Never renumber or reuse ids; allocate from next counters, then advance them. Deletion leaves counters unchanged.
 Preserve literals, conditions, negation, uncertainty, quantities, and requirement strength.
 Tables: header + delimiter row, matching columns; escape literal pipes. Empty cell = -.
-next: C13 I15 R11 V31
+next: C14 I17 R13 V34
 Keep one file; prune stale/redundant facts without losing live requirements.
 Full rules: /encode-docs. Compression must preserve meaning.
 -->
@@ -14,7 +14,7 @@ Full rules: /encode-docs. Compression must preserve meaning.
 
 ## §G GOAL
 
-Public repo `jasonyang-ee/skills` → personal central skill collection, installable via `npx skills add jasonyang-ee/skills`.
+Public repo `jasonyang-ee/skills` → personal central skill collection, installable via own zero-dependency installer run by npx straight from GitHub (§I15); skills CLI + Claude Code plugin marketplace stay compatible install paths.
 
 Core = 5-step spec-driven workflow (order contract → §V15):
 1. `prep` → iterative idea/bug/feature/expected-behavior → `PLAN.md` + `HANDOFF.md` + durable `SPEC.md`
@@ -37,18 +37,19 @@ Helpers: `setup` (bootstrap repo guidance), `encode-docs` (sole AI files mutator
 non-negotiable boundary. tech/lang/lib locked in
 id|description
 |---|---|
-C1|comply Agent Skills spec (§R1); installable `npx skills add jasonyang-ee/skills` → serves Claude Code + Codex + more via `-a <agent>` from flat `skills/` layout (§R6); Claude Code also CLI-free via plugin marketplace (§R7)
+C1|comply Agent Skills spec (§R1); primary install = own installer (§C13, §I15-16) → `.agents/skills` (Codex + more) & `.claude/skills` (Claude Code) (§R12); flat `skills/` layout stays installable via `npx skills add jasonyang-ee/skills` `-a <agent>` (§R6) & Claude Code plugin marketplace (§R7)
 C2|skills = markdown only; ⊥ runtime deps for installing user; ⊥ Python; ⊥ `scripts/`; ⊥ vendor skills needing hooks \| subagents
 C3|layout `skills/<name>/SKILL.md`; `name` == dir; Agent Skills spec + skills CLI flat discovery (§R1, §R4)
 C4|⊥ project-specific \| private refs in `skills/**` (∵ repo public & skills ∀ codebases); specific SPEC-row ids (`§V<n>`/`§C<n>`/`§I<n>`/`§R<n>`) = project-specific ∴ skill bodies cite the generic mechanism (`§V` invariants etc.), ⊥ numbered rows
 C5|license MIT (`LICENSE` @ root); vendored/derived MIT → `NOTICE.md` reproduce upstream copyright + permission notice; attribution ⊥ skill body (`NOTICE.md` sole record); frontmatter `license:` MAY stay (§R3)
-C6|publish = GitHub Release only (tag `v*` → `release.yml`); ⊥ npm publish (§R2); `package.json` `private: true`
+C6|publish = GitHub Release only (tag `v*` → `release.yml`); ⊥ npm publish (§R2); `package.json` `private: true`; installer reaches users via npx from GitHub, npm registry ∉ install path (§R11)
 C7|release = `./release.sh` (⊥ hand-bump); test gate ! stay & ! surface output on red; ⊥ skip flag
-C8|Node ≥ 20 LTS; repository `npm test` = `node:test`, scope = Agent Skills contract (§V1-4) + real CLI discovery (§V5) only; license/release/hygiene = manual review, ⊥ test-backed; ⊥ assert doc prose \| skill-body wording. Separate `benchmark/` simulations assess generated code and observed workflow behavior; ⊥ add fixture tests to repository test discovery
+C8|Node ≥ 20 LTS; repository `npm test` = `node:test`, scope = Agent Skills contract (§V1-4) + real CLI discovery (§V5) + installer behavior, wizard, packaging contract (§V31-33) only; installer tests ! temp dirs + injected cwd/home, ⊥ real home \| repo tree; license/release/hygiene = manual review, ⊥ test-backed; ⊥ assert doc prose \| skill-body wording. Separate `benchmark/` simulations assess generated code and observed workflow behavior; ⊥ add fixture tests to repository test discovery
 C9|CI ! least-priv top-level `permissions:`; ⊥ secrets beyond `GITHUB_TOKEN`
 C10|`.github/dependabot.yml` → ∀ `updates[]` `open-pull-requests-limit: 0` (∵ public repo, PR noise); dependabot security updates + alerts stay on
 C11|`encode-docs` almost always loaded → keep skill instructions lean
 C12|SPEC mutation = high bar (durable standing guarantee only); prune freely on evidence; ⊥ one-time items, ⊥ tasks, ⊥ bugs in `SPEC.md`
+C13|installer = Node ESM @ `bin/skills.mjs` + `installer/**`, ⊥ inside `skills/**`; zero runtime deps: imports ⊆ relative modules + allowlisted `node:` builtins; ⊥ network \| child process \| `eval`; UI = hand-built TUI, ⊥ prompt library; engine & TUI meet only via `installer/types.mjs`; `package.json` = single `bin`, `files` allowlist ∋ `bin/` `installer/` `skills/`, ⊥ `dependencies`, ⊥ `workspaces`, ⊥ scripts `preinstall`/`install`/`postinstall`/`build`/`prepack`/`prepare` (§R11)
 
 ## §I INTERFACES
 
@@ -69,6 +70,8 @@ I11|ci|tag `v*.*.*` → `.github/workflows/release.yml` → GitHub Release, body
 I12|skill|`/encode-agent` + bounded assignment context → condensed sub-agent prompt carrying scope, quality, verification, stop, completion contracts; ⊥ main-cycle state ingestion
 I13|skill|`/review-vibe` → standalone current-codebase review + direct evidenced fixes; ⊥ invoked by another skill; explicit, self-contained coverage of security, test value, complexity/reuse, service/provider contracts, file organization, and spec coherence. Simple, bounded fixes in a small codebase MAY omit `REVIEW.md` when examination, fixes, and verification finish in one session with results in the report. Broader, expanded, blocked, or resumable reviews retain coverage, findings, checks, and next action in root `REVIEW.md`; preserve unrelated ledger content and continue sections/rounds toward full scoped coverage without repeated user instructions. ⊥ require new plan; durable spec writes via `encode-docs`
 I14|folder|`benchmark/` → small reproducible coding prompts, fixture definitions, evaluation criteria, and evidenced agent-run comparisons; workflow = `prep` → `review-plan` → `cook` or `cater` → `review-code` → gated `garnish`; main agent independently checks generated code, verification, and workflow evidence. Runs isolated from product skills and repository tests; `review-vibe` checks remain standalone
+I15|cmd|`npx --allow-git=all github:jasonyang-ee/skills[#<tag\|sha>] [install\|uninstall\|list] [-p\|-g] [-t agents\|claude\|both] [-m copy\|link] [-s <name>] [-f] [-n] [-y] [--json] [--no-color]` → stdin & stdout TTY & ⊥ `-y`/`-n` → full-screen wizard (action → scope → where → how → skills → review); else flags + defaults (project, both, ∀ skills, copy; link when scope already all-linked); ⊥ TTY & ⊥ `-y`/`-n` → exit 2. Exit 0 ok \| 1 failure or conflict left \| 2 usage \| 130 cancelled. Same CLI from checkout: `node bin/skills.mjs`
+I16|file|install targets `<root>/.agents/skills/<name>` & `<root>/.claude/skills/<name>`; root = cwd (project) \| home (global). copy = independent real copy per target; link = real copy in `.agents/skills` + directory symlink (Windows junction) from `.claude/skills`, refused link → copy + warning. Ownership manifest `<target>/.jasonyang-ee-skills.json` = `{schema, version, skills{<name> → copy + per-file SHA-256 \| link + target}}`
 
 ## §R RESEARCH
 
@@ -85,6 +88,8 @@ R7|Claude Code CLI-free native install = plugin marketplace: `.claude-plugin/mar
 R8|sub-agent starts with isolated context; host may select per-agent model + effort; full named skill content may preload ∴ portable delegation prompt ! carry required context + quality contract & describe model/effort as host selections, not fixed names|https://code.claude.com/docs/en/sub-agents + https://agentskills.io/specification (2026-07-26)
 R9|Claude Code plugin update cache key resolves version from `.claude-plugin/plugin.json` before marketplace entry; explicit plugin version ! bump each release or installed users keep cached copy; ⊥ set version in both locations|https://code.claude.com/docs/en/plugin-marketplaces + https://code.claude.com/docs/en/plugins-reference (2026-07-28)
 R10|latest-model guide portable coding-agent cues = carry authorized work through completion; ask focused questions only when missing info materially changes outcome; explicit user instructions override conflicting skill guidance; tune sub-agent delegation to workflow; keep output plain + concise; match verification to change scope. model/API-specific migration guidance stays separate|https://developers.openai.com/api/docs/guides/latest-model (checked 2026-09-05)
+R11|npm 12 `allow-git` + `allow-remote` default `none` → plain `npx github:<owner>/<repo>` = `EALLOWGIT`, tarball URL = `EALLOWREMOTE`. `--allow-git=all` = sole value that works for npx on all of npm 10.9.11, 11.12.1 (`root` → `Fetching non-root packages of type "git" have been disabled`), 12.2.3. Git package: runs with `private: true`; single `bin` used whatever its name; `files` honored; devDependencies ⊥ installed unless scripts ∋ `preinstall`\|`install`\|`postinstall`\|`build`\|`prepack`\|`prepare` or `workspaces` ∃; unpinned spec re-resolves default branch each run (npm 11.12.1)|https://docs.npmjs.com/cli/v12/using-npm/config + https://github.com/npm/pacote/blob/main/lib/git.js + empirical fresh-cache `git+file://` runs (2026-12-22)
+R12|skill folders: Claude Code reads `.claude/skills` + `~/.claude/skills`, symlinked skill dirs documented, `.agents/skills` ⊥ documented; Codex, Gemini CLI, GitHub Copilot, OpenCode read `.agents/skills` + `~/.agents/skills`|https://code.claude.com/docs/en/skills + https://learn.chatgpt.com/docs/build-skills + https://geminicli.com/docs/cli/skills/ + https://docs.github.com/en/copilot/concepts/agents/about-agent-skills + https://opencode.ai/docs/skills/ (2026-12-22)
 
 ## §V INVARIANTS
 
@@ -121,3 +126,6 @@ V27|`BACKLOG.md` = `prep`-sole-reader freeform request queue (⊥ encoded, ⊥ `
 V28|∀ `skills/**/SKILL.md` self-sufficient loaded alone → ⊥ depend on another skill's body; a shared statement is referenced from a single owner only where that owner is guaranteed co-loaded (invoked skill on compose \| baked header of a doc the skill reads); `review-plan`+`review-code` FINDING TAXONOMY & GATE + REPORT OUTPUT = intentional verbatim mirrors (§V26), ⊥ de-dup
 V29|`PLAN.md` baked-header `planning status: new \| work-in-progress \| done` = cycle gate keyed to EXECUTION state, ⊥ authorship. `prep` writes/expands the plan as `new` (⊥ `work-in-progress`); `cook`\|`cater` ALONE flip `new`→`work-in-progress` at execution start; `handoff`/final-verify → `done` on ∀ §T `x` + verify HOLD (else leave as-is); `garnish` blank resets `new`. `cook`\|`cater` run on `new` (has phases → flip→wip & start) \| `work-in-progress` (resume); `new` + ⊥ phases (empty stub) → stop (/prep); `done` → stop (/garnish). `prep` may expand/rewrite ⟺ status ≠ `work-in-progress`, or authorized supersession first preserves/resets the cycle through garnish (§V23/25)
 V30|`cater` before ∀ dispatch → main-agent output names phase/task, scope, agent capability/type, selected model, selected effort, rationale; unavailable host control shown as `unavailable` \| `inherit`; dispatched prompt generated through `encode-agent` & carries bounded objective/scope, relevant §V, quality + verification contract, stop conditions, completion evidence; ⊥ require sub-agent to ingest main `PLAN.md`/`HANDOFF.md`/`SPEC.md` or load full `cook`
+V31|installer ∀ run: full plan computed from read-only snapshot & shown before any write; writes ⊆ `<root>/.agents/skills` ∪ `<root>/.claude/skills`, names ∈ §V2 pattern; symlinked target folder → conflict naming real path, written through only with force. Install: absent → add; outdated → update; installed → ⊥ write; untracked byte-identical → adopt; modified \| foreign → conflict, replaced only with force. Uninstall: tracked only; modified → conflict unless force; foreign ⊥ removed even with force; ⊥ dangling link left. Entry content rechecked just before change, differs → stop ⊥ touch. Symlink @ leaf → unlinked itself ⊥ followed. Copy staged → rename; failed manifest write → entry rolled back; interrupted-run leftovers repaired next run. Manifest = untrusted input: malformed \| implausible record → untracked, ⊥ crash. ∀ filesystem/environment text → control + direction-override chars stripped before terminal
+V32|packaging contract (test-backed): `package.json` `private: true`, ⊥ runtime deps, ⊥ nested-install triggers (§R11), exactly 1 `bin`, `files` ∋ `bin` `installer` `skills`; `bin/**` + `installer/**` imports ⊆ relative modules + allowlisted `node:` builtins; ⊥ `eval` \| `new Function` \| computed import \| import-free network API
+V33|wizard = pure `reduce` + `render` core + thin IO shell; ⊥ filesystem writes; ∀ exit path (confirm, quit, Ctrl+C, error, SIGTERM/SIGHUP, input end) → raw mode off, cursor shown, alternate screen left, listeners removed; apply ⟸ Enter on a review plan already painted (⊥ type-ahead, ⊥ arrow key); returned Selection satisfies `installer/types.mjs` (link ⟹ both targets; skills non-empty)

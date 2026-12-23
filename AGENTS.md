@@ -4,7 +4,7 @@
 
 Public repo. Spec driven design skill collection.
 
-14 skills: `handoff`, `cook`, `cater`, `review-code`, `review-vibe`, `review-plan`, `garnish`, `setup`, `prep`, `encode-agent`, `encode-commit`, `encode-pr`, `encode-docs`, and `encode-header`. Derived work of symbols and spec structure from vendored MIT (cavekit, caveman → see `NOTICE.md`). Skills = markdown only. ⊥ runtime code shipped to user.
+14 skills: `handoff`, `cook`, `cater`, `review-code`, `review-vibe`, `review-plan`, `garnish`, `setup`, `prep`, `encode-agent`, `encode-commit`, `encode-pr`, `encode-docs`, and `encode-header`. Derived work of symbols and spec structure from vendored MIT (cavekit, caveman → see `NOTICE.md`). Skills = markdown only; ⊥ runtime code inside skills. Installer = zero-dependency Node CLI + custom TUI (`bin/`, `installer/`), run via npx straight from GitHub.
 
 ## AI File Purpose
 
@@ -51,12 +51,14 @@ Tables use `|`; escape literal `\|`. SPEC `§C`/`§I`/`§R`/`§V` tables carry a
 ## Project Scripts:
 
 - `./release.sh` → release new version + tag + push.
+- `node bin/skills.mjs [install|uninstall|list] [flags]` → run installer from checkout (`--help` lists flags; `--dry-run` writes nothing).
 
 ## Layout
 
-- `skills/<name>/SKILL.md` = products. Scanned by skills CLI.
-- `tests/` = `node:test`. Scope = Agent Skills contract (§V1-4) + real CLI discovery (§V5) only; license/release/hygiene = manual review, ⊥ test-backed.
-  ⊥ assert doc prose | skill-body wording.
+- `skills/<name>/SKILL.md` = products. Copied by installer; also scanned by skills CLI + plugin marketplace.
+- `bin/skills.mjs` = npx entry. `installer/*.mjs` = engine (args, catalog, snapshot, plan, apply, manifest); `installer/tui/` = wizard (pure state + render, thin IO shell); `installer/types.mjs` = sole contract between both.
+- `tests/` = `node:test`. Scope = Agent Skills contract (§V1-4) + real CLI discovery (§V5) + installer behavior, TUI, and packaging contract (§V31-33) only; license/release/hygiene = manual review, ⊥ test-backed.
+  ⊥ assert doc prose | skill-body wording. Installer tests ! temp dirs + injected cwd/home; ⊥ touch real home | repo tree.
 - `.github/` = `workflows/`, `dependabot.yml`, `CONTRIBUTING.md`.
 - `NOTICE.md` = upstream MIT notices + per-skill provenance.
 
@@ -69,7 +71,9 @@ Tables use `|`; escape literal `\|`. SPEC `§C`/`§I`/`§R`/`§V` tables carry a
 - `skills/**` bodies = unwrapped prose (1 line/paragraph); rely on editor soft-wrap, ⊥ manual line-wrap. Preserve verbatim: code fences, tables, baked-header comments, frontmatter, list structure.
 - `prep` ! emit `PLAN.md` + `HANDOFF.md` pair. Research before coding ! required; numbered research phase optional when current prep/review-plan evidence covers scope. `PLAN.md` records prior research + gate; missing/stale evidence ! main-agent `review-plan` before execution-state transition, direct work, or dispatch. Consequential unknowns block dependent coding; final verification ! last. Durable truth ! land in `SPEC.md` via `encode-docs`.
 - Vendor new MIT skill → ! `NOTICE.md` row + copyright + permission notice.
-- ⊥ npm publish. Install path = GitHub direct (§R.3). `package.json` `private: true` guards.
+- ⊥ npm publish. Install path = GitHub direct: `npx --allow-git=all github:jasonyang-ee/skills` (§R.11). `package.json` `private: true` guards.
+- Installer (`bin/`, `installer/`) ! zero runtime deps: imports ⊆ relative modules + allowlisted `node:` builtins; ⊥ network | child process | `eval`. `package.json` ⊥ `dependencies`, ⊥ `workspaces`, ⊥ scripts `preinstall`/`install`/`postinstall`/`build`/`prepack`/`prepare` (∵ each makes npm install devDependencies on user machine), ! single `bin`.
+- Installer ! show plan before write; ⊥ write outside `<root>/.agents/skills` | `<root>/.claude/skills`; ⊥ replace/remove content it did not install without `--force`; uninstall ⊥ remove foreign content ever (§V.31).
 - ∀ `.github/workflows/*.yml` ! top-level `permissions:`.
 - Release = `./release.sh` (⊥ hand-bump). Tag `v<x.y.z>` → ! matching `## [x.y.z]` in `CHANGELOG.md` & `package.json` version match, else CI blocks.
 - `release.sh` test gate ! stay & ! show output on red. ⊥ add skip flag (∵ red tag ≫ painful to walk back).

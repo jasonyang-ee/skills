@@ -20,6 +20,16 @@
     "url": "https://github.com/jasonyang-ee/skills/issues"
   },
   "type": "module",
+  "bin": {
+    "jasonyang-ee-skills": "bin/skills.mjs"
+  },
+  "files": [
+    "bin/",
+    "installer/",
+    "skills/",
+    "LICENSE",
+    "NOTICE.md"
+  ],
   "engines": {
     "node": ">=20"
   },

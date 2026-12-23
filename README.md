@@ -7,34 +7,65 @@ A personal collection of agent skills for spec-driven development
 
 ## INSTALL
 
-Install with [`Vercel Skills`](https://www.skills.sh/docs).
+Run the installer straight from this repository. It has no dependencies, downloads nothing else, and shows the full plan before it writes anything.
 
-- Default
+```bash
+npx --allow-git=all github:jasonyang-ee/skills
+```
+
+A full-screen menu asks four things, then shows a review screen:
+
+| Question | Choices |
+| --- | --- |
+| Scope | This project (current folder) or global (your home folder) |
+| Where | `.agents/skills` (Codex, Gemini CLI, Copilot, OpenCode, and others), `.claude/skills` (Claude Code), or both |
+| How | Copy (independent real copies) or link (one real copy in `.agents/skills`, symlinked from `.claude/skills`) |
+| Skills | Any subset of the collection |
+
+- Pin what runs. The plain command uses the latest commit on the default branch; a release tag fixes the version, and a full commit SHA cannot be moved at all.
 
 	```bash
-	npx skills add jasonyang-ee/skills
+	npx --allow-git=all github:jasonyang-ee/skills#<release-tag-or-commit-sha>
 	```
 
-- All skills, global scope, non-interactive
+- No questions: all skills, global, both folders, linked
 
 	```bash
-	npx skills add jasonyang-ee/skills --skill '*' --global --yes
+	npx --allow-git=all github:jasonyang-ee/skills --yes --global --target both --mode link
 	```
 
-- Target one agent with `-a`
+- Preview only, see what is installed, or remove it again
 
 	```bash
-	npx skills add jasonyang-ee/skills --skill '*' --global --yes -a claude-code
+	npx --allow-git=all github:jasonyang-ee/skills --dry-run
+	npx --allow-git=all github:jasonyang-ee/skills list --global
+	npx --allow-git=all github:jasonyang-ee/skills uninstall
 	```
 
-Install with Claude Code or Codex via Marketplace.
+| Option | Meaning |
+| --- | --- |
+| `-p, --project` / `-g, --global` | Install under the current folder (default) or your home folder |
+| `-t, --target <agents\|claude\|both>` | Which skill folders to write; default both |
+| `-m, --mode <copy\|link>` | Independent copies (default) or one copy plus symlinks |
+| `-s, --skill <name>` | Pick skills; repeat or comma-separate; default all |
+| `-f, --force` | Replace entries you edited or that another tool put there; write through a symlinked skills folder |
+| `-n, --dry-run` | Print the plan and write nothing |
+| `-y, --yes` | Skip the menu and run with the given options |
 
-- Add Marketplace Then Install Skills Plugin
+The installer keeps a small record of what it installed in each skill folder, so updates and uninstalls only touch its own files. Anything you edited, or that another tool installed, is reported as a conflict and left alone unless you pass `--force`; uninstall never removes content it did not install. A folder whose content is already identical to the bundled skill is simply adopted. If a skills folder is itself a symlink, the plan names the real destination and writes there only with `--force`.
+
+`--allow-git=all` is needed on npm 12 and newer, which refuse to run packages from git by default; older npm versions accept the flag too. This package has no dependencies, so the flag lets in nothing except the repository you named. Without npx, clone the repository and run `node bin/skills.mjs`.
+
+### Other ways to install
+
+- Claude Code or Codex plugin marketplace
 
 	```
 	/plugin marketplace add jasonyang-ee/skills
 	/plugin install skills@jasonyang-ee
 	```
+
+- The repository layout also stays compatible with [`Vercel Skills`](https://www.skills.sh/docs): `npx skills add jasonyang-ee/skills`. Always check that the source is exactly `jasonyang-ee/skills`; look-alike copies of popular skills have been published elsewhere.
 
 ## MAIN SKILLS
 
