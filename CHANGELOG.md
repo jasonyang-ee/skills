@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-22
+
 ### Added
 
 - Add a dependency-free installer run with `npx --allow-git=all github:jasonyang-ee/skills`, so installing no longer depends on a third-party skills CLI or the npm registry. A full-screen menu (or flags, for scripts) installs, updates, lists, and uninstalls skills in `.agents/skills`, `.claude/skills`, or both, for the current project or globally, as independent copies or as one copy with links.
@@ -566,7 +568,8 @@ First release: a central collection of 15 skills.
   require hooks, subagents, and Python respectively, none of which survive an
   `npx skills add` install. See [NOTICE.md](NOTICE.md).
 
-[Unreleased]: personal:jasonyang-ee/skills/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/jasonyang-ee/skills/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/jasonyang-ee/skills/releases/tag/v1.0.3
 [1.0.2]: personal:jasonyang-ee/skills/releases/tag/v1.0.2
 [1.0.1]: personal:jasonyang-ee/skills/releases/tag/v1.0.1
 [1.0.0]: personal:jasonyang-ee/skills/releases/tag/v1.0.0
