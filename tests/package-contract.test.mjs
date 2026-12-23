@@ -42,8 +42,7 @@ function sourceFiles(dir) {
 const shipped = ['bin', 'installer'].flatMap((dir) => sourceFiles(join(REPO_ROOT, dir)));
 
 describe('the package is safe to run with npx from git', () => {
-  it('stays unpublishable and free of runtime dependencies', () => {
-    assert.equal(pkg.private, true);
+  it('stays free of runtime dependencies', () => {
     for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies', 'bundleDependencies', 'bundledDependencies']) {
       assert.deepEqual(Object.keys(pkg[field] ?? {}), [], `package.json must not declare ${field}`);
     }

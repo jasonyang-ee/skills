@@ -71,7 +71,8 @@ Tables use `|`; escape literal `\|`. SPEC `§C`/`§I`/`§R`/`§V` tables carry a
 - `skills/**` bodies = unwrapped prose (1 line/paragraph); rely on editor soft-wrap, ⊥ manual line-wrap. Preserve verbatim: code fences, tables, baked-header comments, frontmatter, list structure.
 - `prep` ! emit `PLAN.md` + `HANDOFF.md` pair. Research before coding ! required; numbered research phase optional when current prep/review-plan evidence covers scope. `PLAN.md` records prior research + gate; missing/stale evidence ! main-agent `review-plan` before execution-state transition, direct work, or dispatch. Consequential unknowns block dependent coding; final verification ! last. Durable truth ! land in `SPEC.md` via `encode-docs`.
 - Vendor new MIT skill → ! `NOTICE.md` row + copyright + permission notice.
-- ⊥ npm publish. Install path = GitHub direct: `npx --allow-git=all github:jasonyang-ee/skills` (§R.11). `package.json` `private: true` guards.
+- npm publish allowed (§C.6); GitHub-direct install `npx --allow-git=all github:jasonyang-ee/skills` (§R.11) ! keep working alongside. CI publish ⊥ token secret → npm trusted publishing (OIDC). `package.json` `private: true` = guard until first publish; remove deliberately, ⊥ by accident.
+- `skills` devDependency stays = §V.5 real CLI oracle; dev-only, lockfile-pinned, ⊥ reaches installing user.
 - Installer (`bin/`, `installer/`) ! zero runtime deps: imports ⊆ relative modules + allowlisted `node:` builtins; ⊥ network | child process | `eval`. `package.json` ⊥ `dependencies`, ⊥ `workspaces`, ⊥ scripts `preinstall`/`install`/`postinstall`/`build`/`prepack`/`prepare` (∵ each makes npm install devDependencies on user machine), ! single `bin`.
 - Installer ! show plan before write; ⊥ write outside `<root>/.agents/skills` | `<root>/.claude/skills`; ⊥ replace/remove content it did not install without `--force`; uninstall ⊥ remove foreign content ever (§V.31).
 - ∀ `.github/workflows/*.yml` ! top-level `permissions:`.
