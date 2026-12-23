@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The README install section now leads with `npx @jasonyang-ee/skills`, which needs no extra flags, and is shorter; the full option list lives in `--help`. Installing straight from GitHub stays documented as an alternative. The installer's own help and hints show the new command too.
+
 ## [1.0.3] - 2026-12-22
 
 ### Added

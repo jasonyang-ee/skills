@@ -2,9 +2,8 @@ import { parseArgs } from 'node:util';
 import { usageError } from './errors.mjs';
 import { MODES, TARGETS } from './types.mjs';
 
-// npm 12+ refuses git packages unless allowed. "all" is the one value npm 10, 11, and 12 all accept
-// here (11 rejects "root" for npx), and with no dependencies it admits nothing but this package.
-export const NPX_COMMAND = 'npx --allow-git=all github:jasonyang-ee/skills';
+// The command shown in help and hints: the published npm package, which needs no npm flags.
+export const NPX_COMMAND = 'npx @jasonyang-ee/skills';
 
 export const HELP = `Install the bundled agent skills into .agents/skills and .claude/skills.
 
