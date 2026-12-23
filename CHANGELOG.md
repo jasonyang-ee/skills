@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-22
+
 ### Changed
 
 - The README install section now leads with `npx @jasonyang-ee/skills`, which needs no extra flags, and is shorter; the full option list lives in `--help`. Installing straight from GitHub stays documented as an alternative. The installer's own help and hints show the new command too.
@@ -576,7 +578,8 @@ First release: a central collection of 15 skills.
   require hooks, subagents, and Python respectively, none of which survive an
   `npx skills add` install. See [NOTICE.md](NOTICE.md).
 
-[Unreleased]: https://github.com/jasonyang-ee/skills/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/jasonyang-ee/skills/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/jasonyang-ee/skills/releases/tag/v1.0.4
 [1.0.3]: https://github.com/jasonyang-ee/skills/releases/tag/v1.0.3
 [1.0.2]: personal:jasonyang-ee/skills/releases/tag/v1.0.2
 [1.0.1]: personal:jasonyang-ee/skills/releases/tag/v1.0.1
