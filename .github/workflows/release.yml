@@ -63,3 +63,52 @@ jobs:
             --title "$GITHUB_REF_NAME" \
             --notes-file release-notes.md \
             --verify-tag
+
+  publish-npm:
+    name: publish to npm
+    # Only after the tag passed its tests and matched package.json above.
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm trusted publishing: the job proves its identity to npm with a
+      # short-lived OIDC token, so no npm token is stored as a secret.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # No dependency install here: the job that can publish runs no
+      # third-party code.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Check npm supports trusted publishing
+        run: |
+          NPM_VERSION="$(npm --version)"
+          if ! node -e '
+            const [major, minor, patch] = process.argv[1].split(".").map(Number);
+            const ok = major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
+            process.exit(ok ? 0 : 1);
+          ' "$NPM_VERSION"; then
+            echo "::error::npm $NPM_VERSION is too old for trusted publishing (needs 11.5.1 or later)"
+            exit 1
+          fi
+
+      - name: Publish
+        run: |
+          NAME="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          # Re-running the workflow must not fail on a version that is already out.
+          # npm view exits 0 with no output for a version that does not exist.
+          PUBLISHED="$(npm view "$NAME@$VERSION" version 2>/dev/null || true)"
+          if [ "$PUBLISHED" = "$VERSION" ]; then
+            echo "::notice::$NAME@$VERSION is already on npm; nothing to publish"
+            exit 0
+          fi
+          if ! npm publish --ignore-scripts; then
+            echo "::error::npm publish failed. If this is the first setup, see the Releasing section of .github/CONTRIBUTING.md"
+            exit 1
+          fi

@@ -48,7 +48,7 @@ for arg in "$@"; do
             echo "otherwise patch."
             echo ""
             echo "The tag push triggers release.yml, which publishes the GitHub"
-            echo "Release. This script never publishes one itself."
+            echo "Release and the npm package. This script never publishes itself."
             exit 0
             ;;
         *) die "unknown option: $arg (try --help)" ;;
@@ -227,7 +227,7 @@ git push -q origin "$TAG"
 
 echo ""
 echo "${GREEN}${BOLD}✓ ${TAG} pushed.${NC}"
-echo "release.yml is publishing the GitHub Release now."
+echo "release.yml is publishing the GitHub Release and the npm package now."
 if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
     echo "Watch it:  ${BOLD}gh run watch${NC}      See it:  ${BOLD}gh release view ${TAG} --web${NC}"
 fi
