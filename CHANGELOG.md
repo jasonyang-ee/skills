@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The README now leads with the new installer. The plugin marketplace and `npx skills add` remain as alternative install paths.
-- Project rules and `package.json` now allow publishing the installer to npm alongside the GitHub install path. Releases publish to npm from GitHub Actions with trusted publishing, so no npm token is stored; the one-time npmjs.com setup is described in the contributing guide. Nothing is published yet.
+- Project rules and `package.json` now allow publishing the installer to npm alongside the GitHub install path. Releases publish to npm from GitHub Actions with trusted publishing, so no npm token is stored; the one-time npmjs.com setup is described in the contributing guide.
 
 ### Fixed
 
