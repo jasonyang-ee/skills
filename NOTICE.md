@@ -19,6 +19,7 @@ here supersedes the terms of those licenses.
 | Original skill | Origin and license |
 | --- | --- |
 | `skills/review-vibe/` | Original work authored from the user's standalone review-and-fix concept; covered by the root MIT license. No upstream skill body copied. |
+| `skills/reduce/` | Original work authored for this repository to compact `SPEC.md`; covered by the root MIT license. No upstream skill body copied. |
 
 | Skill in this repo | Upstream name | Modified |
 | --- | --- | --- |

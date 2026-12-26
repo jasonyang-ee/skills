@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add the `reduce` skill to compact `SPEC.md` when it grows. It measures the spec, strips history and detail that another file already owns, merges overlapping rows, splits oversized rows, moves single-topic rows into `SPEC-<topic>.md` files behind an index, and deletes retired requirements on evidence. Ids are never renumbered and no live requirement is dropped to reach a size. `/reduce report` only measures.
+- A request can name the next step to continue without another command: "then cook" or "then cater" after `prep` or `review-plan` reaches GO, "then garnish" after `cook` or `cater`, and "then prep" after `garnish`.
+
+### Changed
+
+- Agents write the workflow files far less often. `cook` and `cater` no longer mark tasks as started, tick finished tasks once per phase in the phase commit, and write `HANDOFF.md` only when a session stops and at final verification instead of after every phase. `cater` uses the assignment file as its dispatch record instead of also rewriting the main handoff.
+- `garnish` closes more often on the first ask. Checks that can only run after a deploy, by the user, or later no longer hold a cycle open: they move to `BACKLOG.md` and the cycle closes with carry-over. Leftover closure work is finished instead of refused, unrelated uncommitted files no longer block a close, finished `HANDOFF-*.md` assignment files are deleted, and "close anyway" moves open items to the backlog.
+- New spec rows stay small: one requirement per row in present tense, no dates or decision history, no detail that another file owns, and a row is split instead of grown. Topic spec files (`SPEC-<topic>.md`) are now supported, and `garnish` reports the spec's size at each close.
+- Plans are leaner: tasks carry one `done when` line instead of separate verify, exit, and next lines, code is cited by path and symbol without line numbers, and prior research records only the decisions and their sources. Older plans stay valid.
+- Agents read the spec's goal, constraints, and the rows their work touches instead of the whole file.
+- `review-code` now fixes the evidenced blocking defects after reporting, unless the request asks for a review only.
+- Skills other than `prep` may append follow-ups to `BACKLOG.md` and remove entries the cycle delivered; only `prep` plans from it. During an active cycle, `prep` can add user-requested work to the current plan instead of always queuing it.
+- The long rule about stale research, repeated in six skills, is now one short rule: reuse recorded research and re-check a decision only when what it rests on has changed.
+- The final verification table has one row per goal, acceptance criterion, or touched spec row instead of one per task, and the handoff header no longer records a commit id.
+
 ## [1.0.4] - 2026-12-22
 
 ### Changed

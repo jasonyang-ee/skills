@@ -1,12 +1,12 @@
 ---
 name: review-code
 description: |
-  Review implementation changes against an explicit branch/ref or the latest reachable release tag. Trace correctness, security, complexity, reuse, and requirement drift; report evidenced findings and GO or NO-GO. Use retained cycle context and compose guarded garnish then prep when authorized. Use for "/review-code".
+  Review implementation changes against an explicit branch/ref or the latest reachable release tag. Trace correctness, security, complexity, reuse, and requirement drift; report evidenced findings and GO or NO-GO, then fix the evidenced blocking defects unless asked to review only. Use retained cycle context and compose guarded garnish then prep when authorized. Use for "/review-code".
 ---
 
 # review-code — review implementation changes
 
-Inspect the change and its surrounding system. Produce actionable findings without editing implementation. A review request alone does not authorize creating a new planning cycle.
+Inspect the change and its surrounding system, report evidenced findings, and fix what the review proves unless the request is review-only. A review request alone does not authorize creating a new planning cycle.
 
 ## Baseline and scope
 
@@ -14,7 +14,7 @@ Use the user's explicit baseline first, including a branch such as `main`; resol
 
 Record baseline ref/SHA, HEAD, branch, and dirty-tree state. Review baseline-to-HEAD changes by default. Include uncommitted work when requested or clearly within the user's scope, and distinguish it from committed changes.
 
-Read repository guidance, relevant `SPEC.md` sections, and `PLAN.md`/`HANDOFF.md` if present. Map delivered changes to populated plan tasks and baton verification, noting missing or stale evidence; task ticks are not proof. These files provide context; an incomplete plan does not prohibit reviewing existing work. Absent or header-only cycle documents require no fabricated task mapping or closure. Never ingest `BACKLOG.md`.
+Read repository guidance, relevant `SPEC.md` sections, and `PLAN.md`/`HANDOFF.md` if present. Map delivered changes to populated plan tasks and baton verification, noting missing or stale evidence; task ticks are not proof. These files provide context; an incomplete plan does not prohibit reviewing existing work. Absent or header-only cycle documents require no fabricated task mapping or closure. Do not take new scope from `BACKLOG.md`.
 
 ## Review procedure
 
@@ -39,11 +39,17 @@ Keep this section identical in `review-plan` and `review-code`. Assign each find
 
 **NO-GO** if any open BLOCK, DIVERGENCE, or blocking UNKNOWN remains. **GO** otherwise. HARDEN and NOTE do not block. Report resolved findings separately from open counts. GO applies only to the reviewed scope; it does not authorize deployment, merging, or additional work.
 
+## Fix
+
+Unless the request says review only or report only, fix what the review proved after reporting the gate. Correct each BLOCK and DIVERGENCE whose fix is unambiguous and stays inside the reviewed scope; for a DIVERGENCE fix the work, because changing the requirement needs user intent. Make the smallest coherent change, verify each fix with a focused check, read the diff, run the required repository checks once at the end, and report the gate again with fixed findings listed as resolved. Follow repository commit and changelog policy; stage only owned work.
+
+Leave for the user: UNKNOWN items that need a decision, HARDEN items unless asked, and remediation too large or uncertain to finish and verify in this session. That remainder takes the follow-up route below. If a fix changes work that a retained cycle recorded as verified, say which evidence is now stale; this skill does not edit cycle documents.
+
 ## Follow-up
 
 For DIVERGENCE, use explicit user intent and existing decisions to determine whether the work or spec should change. Ask when that choice remains unresolved; never amend a requirement merely to excuse a defect.
 
-Finish the review and report its gate before cleanup or planning. Preserve a self-contained follow-up record outside the documents that cleanup resets: accepted findings with locations, triggers, impact and fix direction; evidence and verification limits; baseline ref/SHA, HEAD and dirty scope; gate; invalidated task/verification mapping; unfinished obligations and user decisions. Include the record in the review output and pass it as explicit input to composed skills.
+Finish the review, its fixes, and the gate report before cleanup or planning. Preserve a self-contained follow-up record outside the documents that cleanup resets: accepted findings with locations, triggers, impact and fix direction; evidence and verification limits; baseline ref/SHA, HEAD and dirty scope; gate; invalidated task/verification mapping; unfinished obligations and user decisions. Include the record in the review output and pass it as explicit input to composed skills.
 
 Plain review authorizes neither cleanup nor planning. A request to take review findings directly through `garnish` and `prep` into a new remediation cycle already authorizes superseding an invalidated retained cycle; do not ask for that permission again or require the word “supersede.” Honor narrower conditions such as “only if completion checks pass.” Review NO-GO blocks acceptance of the implementation, not authorized planning to fix it.
 
@@ -64,4 +70,4 @@ Use concise plain language. Omit empty categories and repeated evidence. Prefer 
 
 ## Boundaries
 
-Explicit user instructions override skill guidance within higher-priority instructions and permissions. Explain a rule-caused pause with its file and wording. The review itself does not edit implementation, tests, or cycle documents, commit changes, post comments, or approve a PR. Authorized composed `garnish` and `prep` own their document changes and commits under repository policy; load `encode-docs` through them for encoded writes. Other actions require authorization unless already supplied by the user.
+Explicit user instructions override skill guidance within higher-priority instructions and permissions. Explain a rule-caused pause with its file and wording. A review-only request edits nothing. Otherwise the review edits only what its accepted fixes require; it does not edit cycle documents, post comments, approve a PR, push, or tag. Authorized composed `garnish` and `prep` own their document changes and commits under repository policy; load `encode-docs` through them for encoded writes. Other actions require authorization unless already supplied by the user.

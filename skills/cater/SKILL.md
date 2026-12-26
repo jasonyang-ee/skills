@@ -1,7 +1,7 @@
 ---
 name: cater
 description: |
-  Execute remaining PLAN.md phases using cook for direct work or bounded sub-agents when parallelism, context isolation, or specialist capability pays. Disclose scope, agent type, model, effort, and rationale before dispatch; verify every returned assignment. Use "/cater" or "/cater F<n>".
+  Execute remaining PLAN.md phases using cook for direct work or bounded sub-agents when parallelism, context isolation, or specialist capability pays. Disclose scope, agent type, model, effort, and rationale before dispatch; verify every returned assignment. Use "/cater" or "/cater F<n>". Add "then garnish" to close the cycle when it completes.
 ---
 
 # cater — choose the executor
@@ -10,17 +10,20 @@ Own the result whether work is direct or delegated. One phase has one executor a
 
 ## Load and select
 
-Read repository guidance, `HANDOFF.md` if present, `PLAN.md`, `SPEC.md`, branch, recent commits, and dirty-tree state. Never ingest `BACKLOG.md`; it belongs to `prep`.
+Read repository guidance, `PLAN.md`, `HANDOFF.md` if present, branch, recent commits, and dirty-tree state. From `SPEC.md` read the goal and constraints, its topic index if present, and the rows the selected work cites or touches; open a topic spec file only when the work touches that topic. Do not take new scope from `BACKLOG.md`; planning it is `prep`'s job. You may append follow-ups found during the work and remove entries this cycle delivered or made stale.
 
-Require an executable plan. `new` without phases or no plan → `/prep`; `done` → `/garnish`; `new` with phases or `work-in-progress` → eligible for execution after evidence checks. Reconcile inconsistent state before starting. Load `encode-docs`.
+Require an executable plan. `new` without phases or no plan → `/prep`; `done` → `/garnish`; `new` with phases or `work-in-progress` → eligible for execution. Reconcile inconsistent state before starting. Load `encode-docs`.
 
-A phase is ready when it has unfinished tasks and all dependencies/gates, including relevant plan-review blockers, are satisfied. Validate the handoff pointer against this rule. An explicit phase argument limits execution to that phase; otherwise continue selecting eligible phases until complete or blocked. Skip unmet gates only for explicitly independent work.
+List root `HANDOFF-*.md` assignment files before selecting work. A file whose tasks are all `x` is a leftover: delete it. A file for unfinished work is an outstanding assignment: find out whether its worker still runs, then collect, resume, or take it over. Never dispatch over an unresolved assignment.
 
-Before an execution-state transition, direct work, or dispatch, validate the plan's prior-research record for the selected scope: questions/findings/decisions, local paths and relevant revisions/dirty inputs, applicable external URLs/check dates, remaining unknowns, and gate. Compare relevant requirements, files, callers, dependencies, and source currency against affected assumptions. Refresh only evidence whose findings/decisions no longer support selected work; unrelated changes and verified planned edits preserving that support do not stale research. Missing or stale evidence → load and run `review-plan` in the main agent first, then reselect work from the corrected plan. Reuse valid prep/review-plan evidence without a mandatory research or confirmation phase. Consequential unknowns block dependent coding; bounded research or explicitly independent work may proceed when its own evidence and gates permit. Only then request `new` → `work-in-progress` before eligible phase work. Repeat this check for each selected phase or when relevant inputs change.
+A phase is ready when it has unfinished tasks and all dependencies/gates, including relevant plan-review blockers, are satisfied. The handoff pointer is a hint that never overrides task status. An explicit phase argument limits execution to that phase; otherwise continue selecting eligible phases until complete or blocked. Skip unmet gates only for explicitly independent work.
+
+Reuse the plan's recorded research as written; no confirmation phase is needed. Re-check a recorded decision only when the code, requirement, or external source it rests on has since changed in a way that undermines it; unrelated changes do not matter. When the plan has no research record for the selected work, or a consequential decision no longer holds, load and run `review-plan` in the main agent, then reselect work from the corrected plan. Consequential unknowns block dependent coding; independent work proceeds. Then request `new` → `work-in-progress` before the first eligible phase.
 
 ## Working rules
 
-- Complete authorized work through verification and handoff. Resolve routine choices from context; surface plan corrections through `encode-docs`. Ask only for missing decisions that materially affect scope, correctness, or authority.
+- Complete authorized work through verification. Resolve routine choices from context; surface plan corrections through `encode-docs`. Ask only for missing decisions that materially affect scope, correctness, or authority.
+- Spend effort on the work, not on its records. Assignment files, phase commits, and the plan's task ticks are the progress record; write the main `HANDOFF.md` only when the session stops and at final verification.
 - Explicit user instructions override skill guidance, subject to higher-priority instructions and permissions. If a rule blocks work, cite its file and wording and continue unaffected work.
 - Preserve pre-existing edits. Only the main agent owns shared cycle documents, task status, changelog integration, and commits.
 - Workers may read needed repository context but may write only assigned paths. Include shared/generated files and command side effects when checking isolation; unknown write scope intersects everything.
@@ -44,11 +47,11 @@ Before every dispatch, show:
 ## Delegate and accept
 
 1. Load `encode-agent`. Supply objective, task contracts, allowed/forbidden scope, relevant requirement text, patterns, verification methods and expected results, `do not commit`, stop conditions, and completion evidence. Carry necessary context into the assignment; do not require workers to ingest main `PLAN.md`, `HANDOFF.md`, `SPEC.md`, or full `cook`.
-2. Write the generated prompt to `HANDOFF-<phase-id>.md` at repository root. Never overwrite an existing unresolved assignment. The worker may replace only its `## completion` block in that file.
-3. Refresh main `HANDOFF.md` through `encode-docs` with assignment, ownership, selection, and state. Disclose the selection table, then dispatch. Require disjoint writes for concurrent assignments.
-4. Collect results and mark them unreviewed in the main baton. Read the entire scoped diff and relevant context; check logic and surrounding-code coherence, then verify every assigned requirement and applicable implementation check carried by the loaded `encode-agent` contract, including scope, conventions/reuse, diff hygiene, and input boundaries. For behavioral checks, inspect the actual cases/assertions and confirm they ran and exercise the changed behavior; a worker report or exit zero alone is not proof. Run required acceptance checks, repeating broader checks only when evidence warrants it. Research or verification tasks may validly finish without an implementation diff.
+2. Write the generated prompt to `HANDOFF-<phase-id>.md` at repository root, adding where the worker runs (worktree or branch) when it is isolated. Never overwrite an existing unresolved assignment. The worker may replace only its `## completion` block in that file. This file is the dispatch record; do not also rewrite the main `HANDOFF.md` or commit at dispatch.
+3. Disclose the selection table, then dispatch. Require disjoint writes for concurrent assignments.
+4. Collect results and treat them as unreviewed until you verify them. Read the entire scoped diff and relevant context; check logic and surrounding-code coherence, then verify every assigned requirement and applicable implementation check carried by the loaded `encode-agent` contract, including scope, conventions/reuse, diff hygiene, and input boundaries. For behavioral checks, inspect the actual cases/assertions and confirm they ran and exercise the changed behavior; a worker report or exit zero alone is not proof. Run required acceptance checks, repeating broader checks only when evidence warrants it. Research or verification tasks may validly finish without an implementation diff.
 5. Accept only after all assigned exit criteria pass. Return exact findings for correction when needed. Repeated failure requires diagnosing the contract, context, environment, approach, or worker fit before escalation; correct the cause and raise effort only when additional reasoning is needed. Stop the worker before reassigning or taking over. Preserve useful edits and record any ownership transfer.
-6. Once writers are quiescent, integrate accepted results. Update task statuses through `encode-docs`, incorporate durable facts and changelog entries as warranted, and load `handoff` to preserve completion evidence. Remove only accepted assignment files created for this cycle; preserve unresolved assignments. Commit owned changes, tracked removals, and the refreshed baton using `encode-commit` and repository conventions.
+6. Once writers are quiescent, integrate accepted results. Tick the phase's finished tasks in one `encode-docs` write, incorporate durable facts and changelog entries as warranted, delete the accepted assignment file, and commit owned changes together with the ticks using `encode-commit` and repository conventions. Keep unresolved assignment files.
 7. Re-evaluate ready work after each closure.
 
 ## Completion evidence
@@ -67,6 +70,6 @@ A missing test or failing baseline is not automatically an assignment defect: di
 
 ## Stop and close
 
-Stop dependent work for unmet gates, unresolved scope/authority, unavailable required proof, or insufficient context to collect and review safely. Record outstanding workers and resume instructions before ending; never leave ownership implicit.
+Stop dependent work for unmet gates, unresolved scope/authority, unavailable required proof, or insufficient context to collect and review safely. Load `handoff` once when the session stops with the cycle still open: tick what passed, and record outstanding workers, where they run, and resume instructions so ownership is never implicit.
 
-For final verification, load `cook` and apply its closure contract: run required repository checks, record evidence against the goal and relevant spec/task items, and mark the cycle `done` only when all tasks and final verification pass. Keep the main baton current at every stop. Never push, tag, or perform destructive live-system actions without explicit authority.
+For final verification, load `cook` and apply its closure contract: run required repository checks, record evidence against the goal, acceptance criteria, and touched spec rows, carry over checks that wait on something outside the session, and mark the cycle `done` when no task is unfinished and no row is `VIOLATE`. When the request asked to close the cycle as well (for example "then garnish"), load `garnish` and continue. Never push, tag, or perform destructive live-system actions without explicit authority.

@@ -12,7 +12,7 @@ This is a standalone skill for direct user requests, including matching natural 
 
 ## Establish scope
 
-Read repository guidance and any existing SPEC.md before editing. Inspect branch, HEAD, and dirty work; preserve unrelated edits and establish ownership before touching shared work. Read populated PLAN.md and HANDOFF.md for active tasks and verification context when present. Neither a baseline nor these documents is required; do not create missing workflow documents just to run this review. Never ingest BACKLOG.md.
+Read repository guidance and, from any existing SPEC.md, the goal, constraints, topic index, and the rows the reviewed surfaces touch before editing. Inspect branch, HEAD, and dirty work; preserve unrelated edits and establish ownership before touching shared work. Read populated PLAN.md and HANDOFF.md for active tasks and verification context when present. Neither a baseline nor these documents is required; do not create missing workflow documents just to run this review. Do not take new scope from BACKLOG.md; you may append follow-ups there.
 
 Map the requested scope's entrypoints, modules, data flows, external services, tests, and documented checks. Identify applicable review surfaces and prioritize the paths with the greatest impact. Briefly mark inapplicable topics, such as accessibility without a UI; record unexamined areas. Consult current primary sources when a finding depends on external API behavior, dependency support, or security advisories. Separate verified facts from assumptions.
 

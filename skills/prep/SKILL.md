@@ -1,7 +1,7 @@
 ---
 name: prep
 description: |
-  Turn a request into a researched, verifiable PLAN.md and matching HANDOFF.md for work spanning phases or sessions. Update SPEC.md only for durable requirements. Queue new requests in BACKLOG.md while execution is active. Use for "/prep" or explicit planning requests.
+  Turn a request into a researched, verifiable PLAN.md and matching HANDOFF.md for work spanning phases or sessions. Update SPEC.md only for durable requirements. Queue new requests in BACKLOG.md while execution is active. Use for "/prep" or explicit planning requests. Add "then cook" or "then cater" to continue into execution on a GO review.
 ---
 
 # prep — prepare an executable cycle
@@ -17,20 +17,20 @@ Complete the planning package so an agent can execute it without chat history. S
 
 ## Choose mode before drafting
 
-Read existing `SPEC.md`, `PLAN.md`, and `HANDOFF.md`. If the user authorized replacing a retained cycle with a remediation cycle, preserve it through loaded `garnish` supersession before drafting; a direct review → garnish → prep request already supplies this authority. A failed preservation gate stops replacement; do not fall through to ordinary ingest. If garnish already reset the pair, use its persistent review record without repeating cleanup or approval. If its continuation already produced the reviewed plan/baton pair, return that result instead of drafting again. Carry findings, verification limits, old task mappings and unfinished obligations into the package; give each obligation a new task or an explicit user-supported disposition. Do not copy old completion ticks or treat supersession as successful closure. Otherwise apply the ordinary modes below. Inspect the plan's baked-header `planning status`:
+Read existing `PLAN.md` and `HANDOFF.md`, and from `SPEC.md` the goal, constraints, topic index if present, and the rows relevant to the request. If the user authorized replacing a retained cycle with a remediation cycle, preserve it through loaded `garnish` supersession before drafting; a direct review → garnish → prep request already supplies this authority. A failed preservation gate stops replacement; do not fall through to ordinary ingest. If garnish already reset the pair, use its persistent review record without repeating cleanup or approval. If its continuation already produced the reviewed plan/baton pair, return that result instead of drafting again. Carry findings, verification limits, old task mappings and unfinished obligations into the package; give each obligation a new task or an explicit user-supported disposition. Do not copy old completion ticks or treat supersession as successful closure. Otherwise apply the ordinary modes below. Inspect the plan's baked-header `planning status`:
 
-- `work-in-progress`: append the new request, constraints, and acceptance criteria to `BACKLOG.md`. Preserve existing entries and the active plan/baton. Report the queued work and stop; the output pair requirement applies to ingest mode.
+- `work-in-progress`: by default append the new request, constraints, and acceptance criteria to `BACKLOG.md`, preserve existing entries and the active plan/baton, report the queued work, and stop. When the user asks for the work in the active cycle, add it instead as new tasks or a new phase before final verification, with new ids and existing statuses untouched, and review the addition.
 - `new`, `done`, or no plan: ingest the request and any `BACKLOG.md` entries. Preserve unfinished planned work unless the user supersedes it. Produce `PLAN.md` and `HANDOFF.md` as a pair.
 - Missing or contradictory status in a populated plan: reconcile task evidence and the baton before replacing anything. Ask only if execution state cannot be established.
 
-Only `prep` ingests `BACKLOG.md`. Clear incorporated entries only after both output files are written and checked; retain deferred entries. Do not create an empty backlog unnecessarily.
+Only `prep` turns `BACKLOG.md` into plan scope; other skills may have appended follow-ups or carry-over checks there. Clear incorporated entries only after both output files are written and checked; retain deferred entries. Do not create an empty backlog unnecessarily.
 
 ## Build the package
 
 1. **Distill.** State the goal, constraints, affected interfaces, acceptance criteria, and unresolved questions. Offer alternatives only when their tradeoff matters to the request.
-2. **Inspect and research.** Read relevant repository guidance, implementation, tests, and existing patterns; do not substitute a future research task for this inspection. Resolve questions that affect phase design now. Use current primary sources for external APIs, versions, or behavior. In the plan's existing assets, record prior research: covered scope/questions, findings/decisions, local evidence paths and relevant revisions/dirty inputs, external URLs/check dates when applicable, remaining unknowns, and the gate for affected work. Reuse still-valid evidence; assess changes to relevant requirements, files, callers, dependencies, or source currency against the findings/decisions. Unrelated changes and verified planned edits that preserve their support for selected work do not invalidate research. Send only durable findings to `SPEC.md §R`.
+2. **Inspect and research.** Read relevant repository guidance, implementation, tests, and existing patterns; do not substitute a future research task for this inspection. Resolve questions that affect phase design now. Use current primary sources for external APIs, versions, or behavior. In the plan's existing assets, record prior research briefly: the decisions the plan rests on, each with its source (a path, or a URL with the date checked), the commit or date it was gathered, and open unknowns with the work each blocks. Reuse earlier research that still holds. Send only durable findings to `SPEC.md §R`.
 3. **Guard durable truth.** Default to no spec change. Through `encode-docs`, amend or prune existing rows when evidence warrants it. Add a constraint, interface, or invariant only for a standing requirement; tasks, bug history, and one-time fixes belong in the plan, changelog, and git.
-4. **Draft through encode-docs.** Write the goal, ground rules, existing assets, phase-order table, and complete phase sections. Set `planning status: new`; this records unstarted execution, even when drafting is complete.
+4. **Draft through encode-docs.** Write the goal, ground rules, existing assets, phase-order table, and complete phase sections. Set `planning status: new`; this records unstarted execution, even when drafting is complete. Keep it lean, because every execution session rereads the plan: write the decisions, constraints, and checks the executor could not infer, cite code by path and symbol without line numbers, and do not restate code or spec rows.
 5. **Review.** Load `review-plan` and perform one pass. Correct supported planning defects and preserve unresolved blockers with their gate decision. Do not mark execution tasks complete during planning.
 6. **Hand off.** Load `handoff` and produce a matching `HANDOFF.md` pointing to the first unfinished eligible task, with any blockers. Verify the pair before clearing incorporated backlog entries.
 
@@ -42,16 +42,16 @@ For a retained plan, remove redundant research only when it is unstarted and has
 
 Split phases at real dependency or ownership boundaries. Independent phases may share a prerequisite; do not force a chain or split work merely to create delegation opportunities.
 
-Each phase names goal, inputs, files, dependencies/gates, and at least one `§T` task. Each task has a stable within-phase id `T<n>`, status (`.` todo, `~` in progress, `x` done), touch paths, work details, relevant `§V` citations if any, verification, exit criteria, and next pointer. Supply enough context to proceed without guessing requirements; leave routine implementation choices to the executor.
+Each phase names its goal and dependencies in the phase-order table, its files, and at least one `§T` task. Each task has a stable within-phase id `T<n>`, status (`.` todo, `~` stopped partway, `x` done), details, relevant `§V` citations if any, and a `done when` line: the observable result and the check that shows it. Supply enough context to proceed without guessing requirements; leave routine implementation choices to the executor.
 
-Verification must identify an observable result and how to obtain it: named tests for behavior, commands for integration, or specific inspection criteria for documents and research. Do not require new tests that merely repeat wording or implementation.
+Verification must identify an observable result and how to obtain it: named tests for behavior, commands for integration, or specific inspection criteria for documents and research. Do not require new tests that merely repeat wording or implementation. Every check must be able to pass inside an execution session. A check that waits on a deploy or release, the user's observation, or elapsed time goes under final verification as a carry-over; never make it a task exit, a phase gate, or the cycle's exit.
 
 ## Final verification contract
 
-The final phase checks delivered work against the goal, relevant `§V`/`§I`, and all cycle `§T` tasks. Run required repository checks and review touched surfaces for correctness, coherence, complexity, and missed reuse. Record each checked item as `HOLD`, `VIOLATE`, or `UNVERIFIABLE` in `HANDOFF.md`, with evidence and a resolution for drift.
+The final phase checks delivered work against the goal, acceptance criteria, and the spec rows the cycle touches. Run required repository checks and review touched surfaces for correctness, coherence, complexity, and missed reuse. Record one row per goal, criterion, or spec row (not per task) as `HOLD`, `VIOLATE`, or `UNVERIFIABLE` in `HANDOFF.md`, with evidence and a resolution for drift. List carry-over checks in this phase so the cycle can close before they run.
 
 Failed verification returns work to the affected task; fix it and repeat affected checks before closing. Never label an unverified requirement complete.
 
 ## Report
 
-Summarize the plan, implementation phases, review verdict, and remaining decisions. Name the next workflow step. A blocked package still needs a precise baton; a queued request needs only the backlog update.
+Summarize the plan, implementation phases, review verdict, and remaining decisions. Name the next workflow step. A blocked package still needs a precise baton; a queued request needs only the backlog update. When the request asked to continue into execution (for example "then cook" or "then cater") and the review verdict is GO, load that skill and continue in the same run; on NO-GO stop at the report.

@@ -4,14 +4,14 @@
 
 Public repo. Spec driven design skill collection.
 
-14 skills: `handoff`, `cook`, `cater`, `review-code`, `review-vibe`, `review-plan`, `garnish`, `setup`, `prep`, `encode-agent`, `encode-commit`, `encode-pr`, `encode-docs`, and `encode-header`. Derived work of symbols and spec structure from vendored MIT (cavekit, caveman → see `NOTICE.md`). Skills = markdown only; ⊥ runtime code inside skills. Installer = zero-dependency Node CLI + custom TUI (`bin/`, `installer/`), run via npx straight from GitHub.
+15 skills: `handoff`, `cook`, `cater`, `review-code`, `review-vibe`, `review-plan`, `garnish`, `setup`, `prep`, `encode-agent`, `encode-commit`, `encode-pr`, `encode-docs`, `encode-header`, and `reduce`. Derived work of symbols and spec structure from vendored MIT (cavekit, caveman → see `NOTICE.md`). Skills = markdown only; ⊥ runtime code inside skills. Installer = zero-dependency Node CLI + custom TUI (`bin/`, `installer/`), run via npx straight from GitHub.
 
 ## AI File Purpose
 
 - `AGENTS.md` = repo work rules.
-- `SPEC.md` = single system truth, durable & mutable. Read before any change. only for durable change. ⊥ one-time fixes; high bar to add.
+- `SPEC.md` = single system truth, durable & mutable. Before a change read its goal, constraints, and the rows the work touches. only for durable change. ⊥ one-time fixes | history; high bar to add; one requirement per row.
 - `PLAN.md` + `HANDOFF.md` = short-lived cycle files. `PLAN.md` = next phase plan & owns task tracking (§T). `HANDOFF.md` = session progress tracking.
-- `BACKLOG.md` = optional, free style pending prep inputs and notes. only ingested by `/prep`.
+- `BACKLOG.md` = optional, free style pending prep inputs, follow-ups, and carry-over checks. Only `/prep` plans from it; other skills may append follow-ups and remove delivered entries.
 
 ## Skills
 
@@ -20,14 +20,14 @@ Default workflow (spec-driven, in order):
 1. `/setup` → bootstrap guidance + minimal durable files.
 2. `/prep` → iterative PLAN.md + HANDOFF.md + SPEC.md handoff.
 3. `/review-plan` → research/refute plan → GO/NO-GO.
-4. `/cook` → execute phase → verify → commit → handoff. Single main agent.
+4. `/cook` → execute phase → verify → one commit per phase with its task ticks; handoff when a session stops. Single main agent.
 5. `/cater` → adapt per ready phase: direct main-agent execution via loaded `cook` when delegation lacks material benefit | sub-agents when parallelism, context isolation, or specialist capability pays; before dispatch show scope, agent type, model, effort, rationale. Top-level 4 | 5 exclusive; one phase ⊥ direct + delegated.
-6. `/garnish` → spec cleanup → blank PLAN.md + HANDOFF.md to template.
-7. `/review-code` → baseline code sweep → prep.
+6. `/garnish` → close cycle (checks waiting on a deploy or the user → BACKLOG.md) → spec cleanup → blank PLAN.md + HANDOFF.md to template.
+7. `/review-code` → baseline code sweep → fix evidenced defects unless review-only → prep for larger follow-up.
 
-Research before coding is required; a numbered research phase is optional when current prep/review-plan evidence covers the scope. Keep the evidence and gate in PLAN.md; missing/stale evidence loads review-plan in the main agent before execution-state transition, direct work, or dispatch. Consequential unknowns block dependent coding; final verification remains last.
+Research before coding is required; a numbered research phase is optional when prep/review-plan research covers the scope. PLAN.md records the decisions and their sources; missing research or an undermined decision loads review-plan in the main agent before dependent work. Consequential unknowns block dependent coding; final verification remains last. A request may name the next step ("then cook", "then garnish") to continue without another command.
 
-support: `/handoff` session baton | `/encode-docs` sole mutator of `SPEC.md`, `PLAN.md`, and `HANDOFF.md` | `encode-header` header template | `/encode-agent` bounded sub-agent prompt | `/encode-commit` commit summary | `/encode-pr` PR review comments
+support: `/handoff` session baton | `/reduce` compact `SPEC.md` when it grows | `/encode-docs` sole mutator of `SPEC.md`, `PLAN.md`, and `HANDOFF.md` | `encode-header` header template | `/encode-agent` bounded sub-agent prompt | `/encode-commit` commit summary | `/encode-pr` PR review comments
 
 standalone: `/review-vibe` → direct user-requested review and fixes, including matching natural language; no other skill may invoke/load it as a phase, hook, or helper. It may use encoding helpers itself. A small scoped review, including a whole tiny codebase, completed and verified in one session/context may omit REVIEW.md; work beyond that scope or unfinished work keeps a coverage/resume record unless user output preferences override.
 
@@ -69,7 +69,7 @@ Tables use `|`; escape literal `\|`. SPEC `§C`/`§I`/`§R`/`§V` tables carry a
 - ⊥ project-specific refs in `skills/**` (∵ repo public & skills ∀ codebases).
 - ⊥ Python. ⊥ `scripts/` in any skill. ⊥ vendor skills needing hooks | subagents.
 - `skills/**` bodies = unwrapped prose (1 line/paragraph); rely on editor soft-wrap, ⊥ manual line-wrap. Preserve verbatim: code fences, tables, baked-header comments, frontmatter, list structure.
-- `prep` ! emit `PLAN.md` + `HANDOFF.md` pair. Research before coding ! required; numbered research phase optional when current prep/review-plan evidence covers scope. `PLAN.md` records prior research + gate; missing/stale evidence ! main-agent `review-plan` before execution-state transition, direct work, or dispatch. Consequential unknowns block dependent coding; final verification ! last. Durable truth ! land in `SPEC.md` via `encode-docs`.
+- `prep` ! emit `PLAN.md` + `HANDOFF.md` pair. Research before coding ! required; numbered research phase optional when prep/review-plan research covers scope. `PLAN.md` records decisions + sources; missing research | undermined decision ! main-agent `review-plan` before dependent work. Consequential unknowns block dependent coding; final verification ! last. Durable truth ! land in `SPEC.md` via `encode-docs`.
 - Vendor new MIT skill → ! `NOTICE.md` row + copyright + permission notice.
 - npm publish allowed (§C.6); GitHub-direct install `npx --allow-git=all github:jasonyang-ee/skills` (§R.11) ! keep working alongside. CI publish = `release.yml` job `publish-npm` via npm trusted publishing (OIDC, §R.14): ⊥ token secret, ⊥ dependency install in that job; one-time npmjs.com setup → `.github/CONTRIBUTING.md`. `package.json` publishable: ⊥ `private`, `publishConfig.access: public` (scoped name); published contents = `files` allowlist only.
 - `skills` devDependency stays = §V.5 real CLI oracle; dev-only, lockfile-pinned, ⊥ reaches installing user.

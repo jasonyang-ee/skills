@@ -1,7 +1,7 @@
 ---
 name: review-plan
 description: |
-  Review an executable PLAN.md before implementation or after material revision. Resolve planning unknowns, check dependencies and verification contracts, update the plan and matching handoff through encode-docs, and report GO or NO-GO. Use for "/review-plan".
+  Review an executable PLAN.md before implementation or after material revision. Resolve planning unknowns, check dependencies and verification contracts, update the plan and matching handoff through encode-docs, and report GO or NO-GO. Use for "/review-plan". Add "then cook" or "then cater" to continue into execution on GO.
 ---
 
 # review-plan — test whether the plan is executable
@@ -10,17 +10,17 @@ Review the plan against the user's intent, repository evidence, and durable requ
 
 ## Load and scope
 
-Load `encode-docs`; read repository guidance, `PLAN.md`, `SPEC.md`, and `HANDOFF.md` if present. Require a populated plan; an empty template needs `/prep`. Never ingest `BACKLOG.md`.
+Load `encode-docs`; read repository guidance, `PLAN.md`, `HANDOFF.md` if present, and from `SPEC.md` the goal, constraints, topic index if present, and the rows the plan cites or touches. Require a populated plan; an empty template needs `/prep`. Do not take new scope from `BACKLOG.md`.
 
-Review before `cook` or `cater`, after NO-GO fixes, or after material changes to requirements, evidence, or the plan. Reuse a previous GO when its scope and supporting evidence remain valid; compare relevant requirements, files, callers, dependencies, and external source currency, not just HEAD equality. Recheck affected assumptions; refresh research only where findings/decisions no longer support selected work. Unrelated changes and verified planned edits that preserve that support do not invalidate research. Honor an explicit request to review again. During active execution, preserve completed work and task statuses.
+Review before `cook` or `cater`, after NO-GO fixes, or after material changes to requirements, evidence, or the plan. Reuse a previous GO while the plan and what its decisions rest on are unchanged in substance; re-check only the decisions that a change to cited code, requirements, or external sources could undermine. Honor an explicit request to review again. During active execution, preserve completed work and task statuses.
 
 ## Resolve unknowns
 
 Find explicit `?` items and implicit assumptions that affect implementation, phase boundaries, or verification. Inspect relevant repository files/tests for local questions and current primary sources for external APIs, versions, or behavior; do not approve deferred research without examining the evidence needed for the next work. Ask only for decisions that cannot be resolved from context; continue independent review.
 
-Keep a short prior-research record in `PLAN.md` existing assets: covered scope/questions, findings/decisions, local paths and relevant revisions/dirty inputs, external URLs/check dates when applicable, remaining unknowns, and the gate for affected work. Recheck missing or stale evidence; route only durable findings to `SPEC.md §R`. Update affected steps with confirmed facts. Research must precede dependent coding, but a numbered research phase is optional when this evidence covers the scope.
+Keep a short prior-research record in `PLAN.md` existing assets: the decisions the plan rests on, each with its source (a path, or a URL with the date checked), the commit or date it was gathered, and open unknowns with the work each blocks. Route only durable findings to `SPEC.md §R`. Update affected steps with confirmed facts. Research must precede dependent coding, but a numbered research phase is optional when this record covers the scope.
 
-Omit redundant research/confirmation in new plans. In retained plans, remove only unstarted redundant research with no execution or assignment evidence; preserve remaining ids (gaps are valid), started/completed work, and actual task statuses. Repair the phase order, dependencies, citations, and all plan/baton/assignment pointers through their owners. Do not mark execution tasks done during planning.
+Omit redundant research or confirmation phases. In a retained plan remove only unstarted ones with no execution or assignment evidence; preserve remaining ids (gaps are valid), started/completed work, and actual task statuses, and repair the pointers the change moves. Do not mark execution tasks done during planning.
 
 If sources or required decisions are unavailable, record what remains unknown and how it affects the gate. Do not downgrade a consequential uncertainty merely because proof is unavailable.
 
@@ -28,11 +28,12 @@ If sources or required decisions are unavailable, record what remains unknown an
 
 - **Coverage:** do tasks cover the requested outcome and acceptance criteria without unrelated work?
 - **Ordering:** current research evidence gates dependent coding; remaining research precedes the work it informs, and final verification is last. Dependencies are explicit, achievable, and acyclic. Independent phases need not depend on their immediate predecessor.
-- **Task references:** each phase has at least one task, unique monotonic `T<n>` ids within that phase, valid `F<n>.T<n>` pointers, touch paths, work details, and exit criteria. Completed rows may remain during a resumed-cycle review.
-- **Verification:** each task names an observable result and a concrete method. Require meaningful tests where behavior warrants them; use inspection criteria or sourced evidence for documents and research. Vague "add tests" or "looks good" is insufficient.
+- **Task references:** each phase has at least one task, unique monotonic `T<n>` ids within that phase, valid `F<n>.T<n>` pointers, details, and a `done when` check. Completed rows may remain during a resumed-cycle review.
+- **Verification:** each task names an observable result and a concrete method. Require meaningful tests where behavior warrants them; use inspection criteria or sourced evidence for documents and research. Vague "add tests" or "looks good" is insufficient. Every check can pass inside an execution session; a check that waits on a deploy, the user's observation, or elapsed time is a carry-over under final verification, not a task exit, phase gate, or cycle exit.
 - **Gates and ownership:** distinguish dependencies, external decisions, elapsed-time gates, and shared file ownership. Parallel assignments must account for generated files and command side effects.
 - **Risk:** inspect relevant auth, untrusted input, secrets, migrations, public interfaces, and recovery paths. Add checks for concrete failure modes.
 - **Feasibility and drift:** can an agent execute each phase from its inputs without chat history? Does the plan contradict the user's requirements or spec? Is needed research deferred until after the decision it informs?
+- **Size:** does the plan state only what the executor could not infer? Trim restated code, line-number citations, and research prose that changes no decision; every execution session rereads the plan.
 
 ## FINDING TAXONOMY & GATE
 
@@ -48,9 +49,9 @@ Keep this section identical in `review-plan` and `review-code`. Assign each find
 
 ## Update and report
 
-Use `encode-docs` to write supported plan corrections and a matching `HANDOFF.md` next pointer, blockers, and review evidence. Preserve task statuses and stable references. Amend `SPEC.md` only for durable, evidence-backed changes; do not make it match a flawed plan.
+Use `encode-docs` to write supported plan corrections. Update the `HANDOFF.md` next pointer and blockers only when the review changed them. Preserve task statuses and stable references. Amend `SPEC.md` only for durable, evidence-backed changes; do not make it match a flawed plan.
 
-Report GO/NO-GO, scope, unresolved research, open finding counts, corrections made, and the next step: `/cook` or `/cater` when ready, otherwise the exact research or decision needed. Do not invoke implementation automatically.
+Report GO/NO-GO, scope, unresolved research, open finding counts, corrections made, and the next step: `/cook` or `/cater` when ready, otherwise the exact research or decision needed. Do not start implementation unless the request asked to continue on GO (for example "then cook"); then load that skill after a GO verdict.
 
 ## REPORT OUTPUT
 

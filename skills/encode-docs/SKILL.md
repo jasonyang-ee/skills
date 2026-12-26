@@ -6,7 +6,7 @@ description: |
 
 # encode-docs — write the workflow documents
 
-The main agent applies this skill for every write to the three documents, including task status and header values. Other skills supply content; composition does not require another agent or a separate tool. Serialize writes from the latest file state.
+The main agent applies this skill for every write to the three documents and to topic spec files (`SPEC-<topic>.md`), including task status and header values. Other skills supply content; composition does not require another agent or a separate tool. Serialize writes from the latest file state.
 
 | Document | Purpose | Lifetime |
 | --- | --- | --- |
@@ -43,9 +43,11 @@ Use sections in this order: `§G` goal, `§C` constraints, `§I` interfaces, opt
 
 Default to no spec change. A new row must record durable truth or a standing requirement useful across cycles. Tasks, one-time fixes, and bug history belong in the plan, changelog, and git. Keep cycle-specific research in the plan.
 
+Keep the spec small enough to read every session. One requirement per row, in present tense, normally under 400 characters. Leave out history (dates, who decided, migration numbers, former behavior) and detail another file already owns (field and endpoint lists, error codes, formulas, layout, file paths): point to the owner and keep only the contract. When a correction would push a row past about 800 characters, split it into rows with new ids instead of extending it.
+
 For a new spec, extract only supported goal, constraints, and interfaces; leave unsupported sections empty. Distilling an existing repository requires checking implementation and tests, not promoting every current implementation detail into a requirement. Label uncertain claims explicitly.
 
-For amendments, inspect the affected requirement and evidence. Prefer a precise correction over another overlapping row. A violated invariant is not automatically obsolete: fix the work unless evidence or user intent establishes that the requirement changed. Prune only demonstrably retired or superseded facts.
+For amendments, inspect the affected requirement and evidence. Prefer a precise correction over another overlapping row, and replace superseded wording instead of appending to it. A violated invariant is not automatically obsolete: fix the work unless evidence or user intent establishes that the requirement changed. Prune only demonstrably retired or superseded facts.
 
 ### Tables and ids
 
@@ -76,15 +78,21 @@ Rows use `C<n>`, `I<n>`, `R<n>`, or `V<n>`. Cite `V2` as `§V.2`; preserve exist
 
 Allocate ids from the header's per-section `next:` counters and advance the relevant counter after allocation. Never renumber or reuse retired ids. Deleting a row does not reduce a counter. For a missing legacy counter, recover the high-water mark from history; current rows alone cannot establish it. If history is unavailable, disclose the uncertainty before allocating ids.
 
-Research rows require supporting sources; include a checked date for time-sensitive external claims. Keep the spec in one file. If it grows unwieldy, prune supported redundancy and stale facts without discarding live requirements to hit a length target.
+Research rows require supporting sources; include a checked date for time-sensitive external claims.
+
+Start with one file. When the core file passes about 40 KB, or a topic's rows matter only to work on that topic, move those rows to `SPEC-<topic>.md` with the same header and sections, and add a topic index under `§G`: topic, file, and the work that must load it. Ids stay unchanged and global; allocate only from the core file's counters and cite a moved row with its filename. For a spec already over budget, `reduce` does the bulk compaction. Never discard a live requirement to reach a size.
 
 ## PLAN.md
 
 Preserve ids, completed work, decisions, and task evidence during a cycle. Update affected sections as research or implementation changes the plan; replace the cycle wholesale only when authorized to start or supersede a cycle. Handoff and assignment pointers depend on stable task ids.
 
-Structure: goal, ground rules, existing assets (including prior research), phase-order table, then each phase with goal, inputs, files, dependencies/gates, tasks, verification, exit, and next pointer. The prior-research record names covered scope/questions, findings/decisions, local paths and relevant revisions/dirty inputs, external URLs/check dates when applicable, remaining unknowns, and the gate for affected work.
+Every execution session rereads the plan, so write what the executor could not infer and nothing else: decisions, constraints, and the check for done. Leave routine implementation to the executor. Cite code by path and symbol, not line number, because lines move as the cycle edits files. Do not restate code or requirements that a cited file or spec row already states.
 
-Phase ids `F1..Fn` are monotonic. Research must precede dependent coding, but a numbered research phase is optional when current prep/review-plan evidence covers the scope; omit redundant confirmation in new cycles. Final verification is last, and failures reopen affected work before verification repeats. Remove redundant research from a retained plan only when it is unstarted and has no execution or assignment evidence. Preserve remaining ids (gaps are valid), started/completed history, and actual statuses; repair phase order, dependencies, citations, and all plan/baton/assignment pointers through their owners. Planning never marks execution tasks done. Each phase has at least one task; `T<n>` ids are unique and monotonic within that phase. Status: `.` todo, `~` in progress, `x` verified done.
+Structure: goal, ground rules, existing assets with prior research, phase-order table, then each phase with its files and tasks. Prior research records the decisions the plan rests on, each with its source (a path, or a URL with the date checked), the commit or date it was gathered, and open unknowns with the work each blocks.
+
+Phase ids `F1..Fn` are monotonic. Research must precede dependent coding, but a numbered research phase is optional when recorded prep/review-plan research covers the scope. Final verification is last, and failures reopen affected work before verification repeats. When revising a retained plan, preserve ids (gaps are valid), started/completed history, and actual statuses, and repair the pointers the revision moves. Planning never marks execution tasks done. Each phase has at least one task; `T<n>` ids are unique and monotonic within that phase. Status: `.` todo, `~` stopped partway, `x` verified done. Executors tick finished tasks once per phase and do not mark starts.
+
+A task's check must be able to pass inside an execution session. A check that waits on a deploy or release, the user's observation, or elapsed time is a carry-over listed under final verification, never a task exit or phase gate.
 
 ```md
 # PLAN
@@ -95,23 +103,19 @@ goal: <outcome>
 - <scope, authority, verification requirements>
 
 ## existing assets
-- <reusable work and evidence>
-prior research: <covered scope/questions; findings/decisions>
-local evidence: <paths + relevant revisions/dirty inputs>
-external evidence: <URLs + checked dates, or not applicable>
-unknowns & gate: <remaining questions + affected work allowed/blocked and why>
+- <reusable code, pattern, or command that changes how the work is done: path and symbol>
+prior research (as of <commit or date>): <decisions the plan rests on, each with its source: path, or URL + checked date>
+unknowns: <open questions and the work each blocks, or none>
 
 ## phase order
 id|goal|depends|exit
 |---|---|---|---|
-F1|deliver change|prior research covers scope; no blocking unknowns|acceptance checks pass
+F1|deliver change|none|acceptance checks pass
 F2|final verification|F1|goal and contracts verified
 
 ## F1 deliver change
-goal: <outcome>
-inputs: <requirements, questions, sources>
 files: <paths>
-depends: <phase ids and evidence/gates, or none>
+inputs: <requirements, decisions, or sources the tasks need; omit when the tasks state them>
 
 ### §T tasks
 id|status|description|cites
@@ -119,40 +123,42 @@ id|status|description|cites
 T1|.|<task>|<relevant §V ids or ->
 
 task: T1
-touch: <paths or none>
-details: <work and necessary context>
-verify: <method and expected result>
-exit: <acceptance criteria>
-next: <F<n>.T<n> or none>
+touch: <paths; omit when the phase files line covers it>
+details: <decisions and context the executor could not infer>
+done when: <observable result and the check that shows it>
+
+## F2 final verification
+files: none
+
+### §T tasks
+id|status|description|cites
+|---|---|---|---|
+T1|.|verify goal, acceptance criteria, touched spec rows|-
+
+task: T1
+done when: required repository checks pass and the result table has no VIOLATE row
+carry-over: <checks that can only run after a deploy, by the user, or later; or none>
 ```
 
-Repeat the task detail block for every row and the phase structure for every phase. The example starts with implementation because prior research covers its scope; add a research phase before dependent work only when remaining research warrants one. Verification can be a named test, command, source check, or explicit inspection criteria. Do not manufacture invariants or tests for documentary work.
+Repeat the task detail block for every row and the phase structure for every phase. Add a research phase before dependent work only when remaining research warrants one. A check can be a named test, command, source check, or explicit inspection criteria. Do not manufacture invariants or tests for documentary work. A plan written with the older `verify`/`exit`/`next` task lines stays valid; do not rewrite it mid-cycle.
 
 ### Cycle state
 
-The header tracks execution:
-
-- `prep` creates/expands an unstarted plan as `new`. While `work-in-progress`, it queues new requests instead of replacing active work, unless the user explicitly supersedes the cycle.
-- `cook`/`cater` validate relevant prior-research evidence before requesting `new` → `work-in-progress`, direct work, or dispatch. Missing/stale evidence requires main-agent `review-plan` first; unresolved consequential unknowns block dependent coding. They run only populated plans and resume unfinished eligible tasks. Recheck affected assumptions and refresh only evidence whose findings/decisions no longer support selected work; unrelated changes and verified planned edits preserving that support do not stale research.
-- `handoff` requests `done` only when all tasks are `x` and a nonempty final verification table covers the goal and relevant contracts with current `HOLD` evidence.
-- Reopened work returns to `work-in-progress`; affected tasks and evidence must reflect the reopening.
-- `garnish` resets the completed plan, or an authorized superseded cycle after its evidence-preservation gate, to its header with `new`. Supersession never sets the old cycle to `done` or turns failed evidence into HOLD.
-
-This skill performs those writes for the caller. A missing or contradictory state requires reconciliation from evidence, not a guessed overwrite.
+The header's `planning status` tracks execution, not authorship: `prep` writes `new`; `cook`/`cater` request `work-in-progress` when execution starts, and reopened work returns to it; `handoff` requests `done` at final verification when all tasks are `x` and the result table is nonempty with no `VIOLATE` row (`UNVERIFIABLE` only as carry-over); `garnish` resets the plan to its header with `new`. Callers own these transitions and this skill performs the writes. A missing or contradictory state requires reconciliation from evidence, not a guessed overwrite.
 
 ## HANDOFF.md
 
-Replace the baton with current state, preserving still-valid decisions and verification evidence. Do not duplicate the plan; point to it. Use `F<n>.T<n>` for current/next tasks, or `none` with a reason when no task applies.
+The baton is written when a session stops with the cycle open and at final verification, not after each phase. Replace it with current state, preserving still-valid decisions and verification evidence. Record only what the plan, spec, and git history do not already hold; point to them. Use `F<n>.T<n>` for current/next tasks, or `none` with a reason when no task applies.
 
 ```md
 # HANDOFF <YYYY-MM-DD>
 
-branch <name> | last commit <current HEAD sha>
+branch <name>
 checks: <command/method + result, or not run + reason>
 uncommitted: <files + ownership/reason, or none>
 
 ## done this session
-<F<n>.T<n>>: <result and evidence>
+<F<n>>: <one line + commit>
 
 ## in progress (exact stop point)
 <F<n>.T<n>>: <action, file, function or section>
@@ -162,7 +168,7 @@ mid-edit files: <paths or none>
 <F<n>.T<n> or none> | preconditions: <gates or none>
 
 ## deviations & decisions
-<decision and reference to updated plan/spec>
+<decision the user owes, or one made here that the plan does not record>
 
 ## watchouts
 <resume hazard or outstanding assignment + ownership>
@@ -172,9 +178,9 @@ item|status|evidence|decision
 |---|---|---|---|
 ```
 
-Name exact failures and unavailable checks; never invent counts or call an unrun check green. Record pre-existing changes separately and do not commit unfinished code to make the tree clean. The SHA is HEAD before the baton write; it cannot identify the commit that will contain that write.
+Name exact failures and unavailable checks; never invent counts or call an unrun check green. Record pre-existing changes separately and do not commit unfinished code to make the tree clean.
 
-Only final verification creates result rows: `HOLD`, `VIOLATE`, or `UNVERIFIABLE`, with evidence and resolution. Preserve valid rows on later refreshes. If changes invalidate proof, mark affected rows `UNVERIFIABLE` with a stale-evidence reason until rechecked. Keep empty sections as `-`; an unfilled verification table keeps its header and delimiter only.
+Only final verification creates result rows: `HOLD`, `VIOLATE`, or `UNVERIFIABLE`, with evidence and resolution. Use one row per goal, acceptance criterion, or touched spec row, not one per task. An `UNVERIFIABLE` row is either a carry-over (name the check, what it waits on, and the commit it applies to) or stale evidence awaiting a recheck. Preserve valid rows on later refreshes. Keep empty sections as `-`; an unfilled verification table keeps its header and delimiter only.
 
 ## Baked headers and verification
 
