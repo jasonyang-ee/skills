@@ -1,6 +1,6 @@
 {
   "name": "@jasonyang-ee/skills",
-  "version": "1.0.4",
+  "version": "2.0.0",
   "description": "Agent skills for research-first planning, session handoffs, and spec-driven execution",
   "keywords": [
     "agent-skills",

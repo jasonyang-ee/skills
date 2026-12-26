@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-26
+
 ### Added
 
 - Add the `reduce` skill to compact `SPEC.md` when it grows. It measures the spec, strips history and detail that another file already owns, merges overlapping rows, splits oversized rows, moves single-topic rows into `SPEC-<topic>.md` files behind an index, and deletes retired requirements on evidence. Ids are never renumbered and no live requirement is dropped to reach a size. `/reduce report` only measures.
@@ -595,7 +597,8 @@ First release: a central collection of 15 skills.
   require hooks, subagents, and Python respectively, none of which survive an
   `npx skills add` install. See [NOTICE.md](NOTICE.md).
 
-[Unreleased]: https://github.com/jasonyang-ee/skills/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/jasonyang-ee/skills/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/jasonyang-ee/skills/releases/tag/v2.0.0
 [1.0.4]: https://github.com/jasonyang-ee/skills/releases/tag/v1.0.4
 [1.0.3]: https://github.com/jasonyang-ee/skills/releases/tag/v1.0.3
 [1.0.2]: personal:jasonyang-ee/skills/releases/tag/v1.0.2
