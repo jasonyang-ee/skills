@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add a second benchmark round: the v2.0.0 skills on the three tiny cases with Fable, Opus, Sonnet, and Haiku. Results, twelve per-run reports, and a manifest are appended under `benchmark/`; the benchmark README describes how to run a model round.
+
 ## [2.0.0] - 2026-12-26
 
 ### Added

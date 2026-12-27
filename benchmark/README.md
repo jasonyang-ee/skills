@@ -15,6 +15,13 @@ Use one run per case and variant: nine total. Counterbalance variant order: `lim
 | v0.6.2 | `1f909dd9de24439781911c7a6d33d820d2a0da1a` |
 | v0.8.0 | `6309380af49f989882ef8556360dc1883793ee82` |
 | v1.0.0 | Record the local candidate commit SHA before the first run. |
+| v2.0.0 | `20ad17e27c84e6880cc944c222291107743fbcb9` (model round below) |
+
+## Model round
+
+A later round holds the variant fixed and varies the model instead: v2.0.0 on all three cases with Fable, Opus, Sonnet, and Haiku at one effort level, twelve runs, numbered from 10. Everything else in this protocol applies unchanged, including the wrapper, the checkpoint, the garnish continuation, and the assessment groups. Rotate model order per case: `limit` Fable/Opus/Sonnet/Haiku; `ids` Opus/Sonnet/Haiku/Fable; `duration` Sonnet/Haiku/Fable/Opus. Name each report `<nn>-<case>-<variant>-<model>.md` and keep a separate manifest per round.
+
+Run each subject as a fresh headless session with host instructions, installed skills, plugins, hooks, and MCP servers disabled, web tools denied, and the frozen bundle directory added as readable. Save the session's stream trace: it supplies exact model identifiers, tokens, turns, tool calls, sub-agent counts, and cost, and lets the evaluator check claimed test runs and file access. Resume the same session for the garnish continuation.
 
 ## Prepare and freeze
 
