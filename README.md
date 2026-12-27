@@ -7,46 +7,36 @@ A personal collection of agent skills for spec-driven development
 
 ## INSTALL
 
+### TUI
+
 ```bash
 npx @jasonyang-ee/skills
 ```
 
-A menu asks four things, then shows the full plan before it writes anything.
-
-| Question | Choices |
-| --- | --- |
-| Scope | This project (current folder) or global (your home folder) |
-| Where | `.agents/skills` (Codex, Gemini CLI, Copilot, OpenCode, and others), `.claude/skills` (Claude Code), or both |
-| How | Copy (independent real copies) or link (one real copy in `.agents/skills`, symlinked from `.claude/skills`) |
-| Skills | Any subset of the collection |
-
-Without the menu:
+### CLI
 
 ```bash
 npx @jasonyang-ee/skills --yes --global   # all skills, global, both folders
-npx @jasonyang-ee/skills list             # what is installed
 npx @jasonyang-ee/skills uninstall        # remove it again
 npx @jasonyang-ee/skills --help           # every option
 ```
 
-Updates and uninstalls only touch what the installer put there. Anything you edited, or that another tool installed, is left alone unless you pass `--force`.
-
-### Other ways to install
-
-- Straight from GitHub, without the npm registry (npm 12 and newer need the flag)
-
-	```bash
-	npx --allow-git=all github:jasonyang-ee/skills
-	```
+### Other Installation Methods
 
 - Claude Code or Codex plugin marketplace
 
 	```
 	/plugin marketplace add jasonyang-ee/skills
+	```
+	```
 	/plugin install skills@jasonyang-ee
 	```
 
-- [`Vercel Skills`](https://www.skills.sh/docs): `npx skills add jasonyang-ee/skills`. Check that the source is exactly `jasonyang-ee/skills`; look-alike copies of popular skills have been published elsewhere.
+- Vercel Skills - https://www.skills.sh/docs
+  
+  ```
+  npx skills add jasonyang-ee/skills
+  ```
 
 ## MAIN SKILLS
 
@@ -63,29 +53,31 @@ Updates and uninstalls only touch what the installer put there. Anything you edi
 
 ## WORKFLOW
 
-0. **Setup**
+0. **Setup AI File Templates** `/setup`
    
    Using `/setup` to bootstrap a repository for the following main workflow:
 
-1. **Prep**
+1. **Planning of Implementation** `/prep`
    
-   Using `/prep` to inspect and research an idea, bug, feature, or expected behavior, then create an iterative `PLAN.md` and `HANDOFF.md`, while handing durable decisions to `SPEC.md`. The plan records the decisions it rests on with their sources and any open unknowns, and states only what the executor could not infer. When that research covers the scope, the first phase can implement the change; a separate research or confirmation phase is unnecessary.
+   Digest an idea, bug, feature, or expected behavior from prompt or BACKLOG.md, and turn it into a coding implementation plan with `PLAN.md` and `HANDOFF.md`. Durable decisions are written to `SPEC.md`.
    
-2. **Review the plan**
+2. **Review the plan** `/review-plan`
    
    In a cold session, `review-plan` resolves research questions and refutes the plan until it reaches an explicit GO gate. Repeat as needed.
 
-3. **Work on the plan**
+3. **Work on the plan** `/cook` or `/cater`
    
-   In another cold session, `/cook` executes all remaining phases in order, verifying and committing each phase together with its task ticks. Pass a phase to target one phase only. Or use `/cater` to choose per ready phase: direct execution through loaded `cook` when delegation has no material benefit, or bounded sub-agent assignments when safe parallelism, context isolation, or specialist capability pays. Both reuse the plan's recorded research and re-check a decision only when what it rests on has changed; missing research or an undermined decision runs `review-plan` in the main agent first. Unresolved consequential questions block dependent coding. `HANDOFF.md` is written when a session stops and at final verification, not after every phase.
+   In a cold session, `/cook` or `/cater` executes all remaining coding implementation in `PLAN.md`. `/cook` is focused on sequencial work only, and `/cater` encourages parallelism using sub agents work assignments.`HANDOFF.md` is used to record the baton when a session stops, and can help with resuming work after reaching session limits.
 
-4. **Garnish**
+4. **Garnish** `/garnish`
    
-   After all phases pass, `/garnish` preserves completion evidence, reviews durable requirements, and resets `PLAN.md` and `HANDOFF.md` to their baked headers. Checks that can only run after a deploy, by you, or later do not hold the cycle open: they move to `BACKLOG.md` and the cycle closes with carry-over. If closure work is left, garnish finishes it instead of refusing; if tasks are unfinished it changes nothing unless you say to close anyway. It prunes spec rows only when evidence shows the requirement was retired or superseded, and reports the spec's size.
+   After all phases pass, `/garnish` preserves completion evidence, reviews durable requirements, and resets `PLAN.md` and `HANDOFF.md` to their baked headers. Checks that can only run after a deploy, by you, or later do not hold the cycle open: they move to `BACKLOG.md` and the cycle closes with carry-over. If closure work is left, garnish finishes it instead of refusing; if tasks are unfinished it changes nothing unless you say to close anyway.
 
-5. **Review the implementation**
+5. **Review the implementation** `/review-code`
    
    Use `/review-code` to review the completed implementation from an explicit baseline or the latest reachable release. It fixes evidenced blocking defects directly unless you ask for a review only. Larger fixes or improvements enter the next `/prep` cycle when follow-up planning is authorized.
+
+## DETAILS & CONCEPTS
 
 The loop is iterative. This is the default order; execution and closure gates still apply to the retained-cycle variant below.
 
