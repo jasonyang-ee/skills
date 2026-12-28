@@ -32,7 +32,7 @@ Use these defaults for missing sections. Adapt the checklist to documented repos
 
 ## AI File Purpose
 - `AGENTS.md` = repo work rules.
-- `SPEC.md` = single system truth, durable & mutable. Before a change read its goal, constraints, and the rows the work touches. only for durable change. ⊥ one-time fixes | history; high bar to add; one requirement per row.
+- `SPEC.md` = single system truth, durable & mutable. Before a change read its goal, constraints, and the rows the work touches. only for durable change. ⊥ one-time fixes | history; high bar to add; one requirement per row. When it lists topic files (`SPEC-<topic>.md`), also read the ones the work touches.
 - `PLAN.md` + `HANDOFF.md` = short-lived cycle files. `PLAN.md` = next phase plan & owns task tracking (§T). `HANDOFF.md` = session progress tracking.
 - `BACKLOG.md` = optional, free style pending prep inputs, follow-ups, and carry-over checks. Only `/prep` plans from it; other skills may append follow-ups and remove delivered entries.
 
@@ -47,7 +47,7 @@ Use these defaults for missing sections. Adapt the checklist to documented repos
 
 Research before coding is required; a numbered research phase is optional when prep/review-plan research covers the scope. PLAN.md records the decisions and their sources; missing research or an undermined decision loads review-plan in the main agent before dependent work. Consequential unknowns block dependent coding; final verification remains last. A request may name the next step ("then cook", "then garnish") to continue without another command.
 
-support: `/handoff` session baton | `/reduce` compact SPEC.md when it grows | `/encode-docs` sole mutator of `SPEC.md`, `PLAN.md`, and `HANDOFF.md` | `encode-header` header template | `/encode-agent` bounded sub-agent prompt | `/encode-commit` commit summary | `/encode-pr` PR review comments
+support: `/handoff` session baton | `/reduce` compact SPEC.md when it grows | `/encode-docs` sole mutator of `SPEC.md` (and `SPEC-<topic>.md`), `PLAN.md`, and `HANDOFF.md` | `encode-header` header template | `/encode-agent` bounded sub-agent prompt | `/encode-commit` commit summary | `/encode-pr` PR review comments
 
 standalone: `/review-vibe` → direct user-requested review and fixes, including matching natural language; no other skill may invoke/load it as a phase, hook, or helper. It may use encoding helpers itself. A small scoped review, including a whole tiny codebase, completed and verified in one session/context may omit REVIEW.md; work beyond that scope or unfinished work keeps a coverage/resume record unless user output preferences override.
 
