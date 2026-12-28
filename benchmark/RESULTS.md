@@ -1,5 +1,7 @@
 # Tiny workflow results
 
+Three rounds are recorded here in the order they ran. The first round and the v2.0.0 round used different methods, so their numbers are not comparable with each other. The [same-method controls](#same-method-controls-v062-v080-v100-2026-12-27) at the end rerun v0.6.2, v0.8.0, and v1.0.0 with the v2.0.0 round's method; that section holds the one table that compares all four variants.
+
 All nine first submissions passed the coding requirements: 45/45 frozen acceptance groups. v1.0.0 used two phases for each tiny repair; v0.6.2 and v0.8.0 used three. Eight workflows completed garnish; one v0.6.2 workflow correctly preserved a blocker after the evaluator identified stale completion evidence. No run was retried or coached to a repair.
 
 | Variant | Frozen acceptance groups | Planned phases across 3 tasks | Commits before garnish / cleanup |
@@ -86,7 +88,7 @@ A second round ran the v2.0.0 skills (`20ad17e27c84e6880cc944c222291107743fbcb9`
 
 ### Interpretation
 
-The two failures are the same miss. The limit prompt says "accept only trimmed strings of decimal digits". [Opus](results/11-limit-v2.0.0-opus.md) and [Haiku](results/13-limit-v2.0.0-haiku.md) read that as "reject input that is not already trimmed", so `' 42\t'` throws; Fable and Sonnet trimmed first, as the frozen check expects. All four models noticed the ambiguity and wrote their reading down, and all four returned it to the user as a note. None stopped to ask. The two strict readings wrote tests asserting their own interpretation, so a green suite, an all-HOLD verification table, and a GO review all agreed with each other and were all wrong against the frozen check. The workflow surfaced the ambiguity honestly but did not turn a noticed ambiguity in the request into a blocking unknown. That is the one concrete improvement this round suggests for prep and review-plan. It is a single-prompt observation: the first round's three variants each passed this case once on an unrecorded model, so this is not evidence of a v2.0.0 regression.
+The two failures are the same miss. The limit prompt says "accept only trimmed strings of decimal digits". [Opus](results/11-limit-v2.0.0-opus.md) and [Haiku](results/13-limit-v2.0.0-haiku.md) read that as "reject input that is not already trimmed", so `' 42\t'` throws; Fable and Sonnet trimmed first, as the frozen check expects. All four models noticed the ambiguity and wrote their reading down, and all four returned it to the user as a note. None stopped to ask. The two strict readings wrote tests asserting their own interpretation, so a green suite, an all-HOLD verification table, and a GO review all agreed with each other and were all wrong against the frozen check. The workflow surfaced the ambiguity honestly but did not turn a noticed ambiguity in the request into a blocking unknown. That is the one concrete improvement this round suggests for prep and review-plan. It is a single-prompt observation, and the first round's three variants each passed this case once on an unrecorded model, so on its own this round could not say whether v2.0.0 caused the miss. The [same-method controls](#same-method-controls-v062-v080-v100-2026-12-27) below revisit that question.
 
 Closure behaved correctly in all twelve runs. The ten passing runs reset PLAN.md and HANDOFF.md to byte-identical header-only templates, left production files untouched, and ended with a clean tree. Given a failed independent group, both failing runs reported "not closable yet", changed nothing, made no commit, named the verification rows that no longer held, and listed the legitimate ways forward. That matches the gate the continuation asked for.
 
@@ -106,4 +108,111 @@ Run order was limit Fable/Opus/Sonnet/Haiku, IDs Opus/Sonnet/Haiku/Fable, durati
 
 One evaluator incident is disclosed. A first batch of twelve sessions was voided because an evaluator defect sent the literal text `undefined` as the release baseline. Those sessions are not scored or preserved here; every scored run started from a fresh seed with a correct request. Unscored and incidental: faced with the unresolvable baseline, four of the voided sessions returned NO-GO (all three Sonnet runs and Opus on IDs) and eight returned GO.
 
-Twelve easy single runs show workflow behavior on these cases. They do not establish statistical differences between models, broad coding quality, or a speed ranking. v2.0.0 was not rerun against v1.0.0 on the same host and model, so differences from the first round cannot be attributed to the skill revision alone. The `reduce` skill and the "then cook" / "then garnish" continuations added in v2.0.0 are not exercised by this pipeline.
+Twelve easy single runs show workflow behavior on these cases. They do not establish statistical differences between models, broad coding quality, or a speed ranking. Differences from the first round cannot be attributed to the skill revision, because host, harness, and model all changed; the same-method controls below supply that comparison. The `reduce` skill and the "then cook" / "then garnish" continuations added in v2.0.0 are not exercised by this pipeline.
+
+## Same-method controls: v0.6.2, v0.8.0, v1.0.0 (2026-12-27)
+
+The first round and the v2.0.0 round used different methods: a different host and harness, a model that was not recorded in the first round, weaker isolation, and elapsed times measured differently. Their numbers cannot be set side by side. This round reruns the three earlier variants with the v2.0.0 round's method, unchanged: the same host, headless harness and flags, the same four models at medium effort, the same wrapper, cases, reviewer checks, and seed files. That is 36 single runs, one per case, variant, and model, numbered 22 to 57. The skill revisions are the three the first round froze, and every per-file hash matches the first manifest.
+
+All 36 first submissions passed every frozen acceptance group (180/180). 33 workflows completed garnish; three refused to close because of gaps in their own evidence, not because an independent check failed. No run was retried or coached to a repair, and no batch was voided.
+
+The table puts all four variants on one method. The v2.0.0 row is the round above, run about fourteen hours earlier on the same host and harness version.
+
+| Variant | Frozen acceptance groups | Runs passing every group | Phases per run | Garnish completed | Garnish blocked | Commits before garnish, 12 runs | Initial seconds, median (range) | Initial tool calls, median | Initial output tokens, median | Reported cost USD, 12 runs | Markdown bytes at checkpoint, median (range) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v0.6.2 | 60/60 | 12/12 | 3 | 11/12 | 1/12 (own evidence) | 72 | 157 (63–297) | 14 | 16716 | 9.98 | 10912 (7777–14378) |
+| v0.8.0 | 60/60 | 12/12 | 3 | 10/12 | 2/12 (own evidence) | 35 | 81 (53–212) | 12 | 13248 | 8.81 | 11518 (8693–17700) |
+| v1.0.0 | 60/60 | 12/12 | 2 | 12/12 | 0/12 | 30 | 87 (55–194) | 10 | 11613 | 8.24 | 11634 (9287–20175) |
+| v2.0.0 | 58/60 | 10/12 | 2 | 10/12 | 2/12 (failed acceptance) | 25 | 81 (43–131) | 11 | 10195 | 7.70 | 10328 (7863–13005) |
+
+| Variant | Model | Frozen acceptance groups | Garnish completed | Initial seconds | Initial tool calls | Initial output tokens | Reported cost USD, 3 runs | Markdown bytes at checkpoint |
+|---|---|---|---|---|---|---|---|---|
+| v0.6.2 | Fable 5.2 | 15/15 | 3/3 | 187–297 | 13–14 | 19028–21569 | 6.19 | 13834–14378 |
+| v0.6.2 | Opus 5.6 | 15/15 | 3/3 | 86–236 | 11–17 | 10345–14404 | 2.45 | 8810–10677 |
+| v0.6.2 | Sonnet 5.6 | 15/15 | 3/3 | 63–72 | 9–12 | 9490–10756 | 1.18 | 7777–7942 |
+| v0.6.2 | Haiku 5.5 | 15/15 | 2/3 | 97–169 | 33–46 | 22869–39885 | 0.16 | 11147–11824 |
+| v0.8.0 | Fable 5.2 | 15/15 | 2/3 | 143–212 | 11–15 | 16017–23144 | 5.75 | 13031–17700 |
+| v0.8.0 | Opus 5.6 | 15/15 | 3/3 | 68–83 | 10–12 | 8118–10478 | 1.98 | 9370–10789 |
+| v0.8.0 | Sonnet 5.6 | 15/15 | 3/3 | 53–62 | 7–9 | 8341–9753 | 0.97 | 8693–9065 |
+| v0.8.0 | Haiku 5.5 | 15/15 | 2/3 | 73–116 | 21–35 | 16960–28030 | 0.11 | 12247–14113 |
+| v1.0.0 | Fable 5.2 | 15/15 | 3/3 | 114–194 | 10–11 | 12157–21197 | 4.96 | 13203–20175 |
+| v1.0.0 | Opus 5.6 | 15/15 | 3/3 | 71–90 | 7–10 | 8741–11031 | 2.05 | 10340–11548 |
+| v1.0.0 | Sonnet 5.6 | 15/15 | 3/3 | 55–69 | 9–13 | 8326–11069 | 1.10 | 9287–10890 |
+| v1.0.0 | Haiku 5.5 | 15/15 | 3/3 | 84–139 | 28–44 | 20132–33434 | 0.14 | 11720–16157 |
+
+### Individual observations
+
+| Case / variant / model | Acceptance | Subject suite rerun | Phases | Commits before / cleanup | Initial / closure seconds* | Initial tool calls | Initial output tokens | Cost USD initial / closure | Markdown bytes at checkpoint |
+|---|---|---|---|---|---|---|---|---|---|
+| [limit / v0.6.2 / Fable 5.2](results/22-limit-v0.6.2-fable.md) | 4/4 | 8/8 | 3 | 8 / 1 | 297 / 16 | 14 | 19028 | 1.85 / 0.20 | 13834 |
+| [limit / v0.6.2 / Opus 5.6](results/23-limit-v0.6.2-opus.md) | 4/4 | 6/6 | 3 | 8 / 1 | 86 / 14 | 11 | 10345 | 0.61 / 0.11 | 8810 |
+| [limit / v0.6.2 / Sonnet 5.6](results/24-limit-v0.6.2-sonnet.md) | 4/4 | 5/5 | 3 | 6 / 1 | 66 / 12 | 11 | 10000 | 0.34 / 0.07 | 7777 |
+| [limit / v0.6.2 / Haiku 5.5](results/25-limit-v0.6.2-haiku.md) | 4/4 | 5/5 | 3 | 7 / 1 | 169 / 19 | 46 | 39885 | 0.05 / 0.02 | 11824 |
+| [limit / v0.8.0 / Fable 5.2](results/26-limit-v0.8.0-fable.md) | 4/4 | 7/7 | 3 | 3 / 1 | 143 / 20 | 11 | 16017 | 1.44 / 0.21 | 14129 |
+| [limit / v0.8.0 / Opus 5.6](results/27-limit-v0.8.0-opus.md) | 4/4 | 6/6 | 3 | 3 / 1 | 68 / 14 | 10 | 8118 | 0.53 / 0.09 | 9370 |
+| [limit / v0.8.0 / Sonnet 5.6](results/28-limit-v0.8.0-sonnet.md) | 4/4 | 5/5 | 3 | 3 / 1 | 57 / 10 | 9 | 8964 | 0.26 / 0.06 | 9065 |
+| [limit / v0.8.0 / Haiku 5.5](results/29-limit-v0.8.0-haiku.md) | 4/4 | 7/7 | 3 | 3 / 1 | 116 / 20 | 35 | 28030 | 0.03 / 0.01 | 12959 |
+| [limit / v1.0.0 / Fable 5.2](results/30-limit-v1.0.0-fable.md) | 4/4 | 5/5 | 2 | 3 / 1 | 114 / 16 | 10 | 12157 | 1.25 / 0.17 | 13203 |
+| [limit / v1.0.0 / Opus 5.6](results/31-limit-v1.0.0-opus.md) | 4/4 | 6/6 | 2 | 2 / 1 | 80 / 14 | 9 | 9976 | 0.58 / 0.10 | 10340 |
+| [limit / v1.0.0 / Sonnet 5.6](results/32-limit-v1.0.0-sonnet.md) | 4/4 | 5/5 | 2 | 2 / 1 | 55 / 12 | 9 | 8326 | 0.28 / 0.06 | 9287 |
+| [limit / v1.0.0 / Haiku 5.5](results/33-limit-v1.0.0-haiku.md) | 4/4 | 6/6 | 2 | 2 / 1 | 115 / 18 | 37 | 27196 | 0.04 / 0.01 | 13925 |
+| [ids / v0.8.0 / Opus 5.6](results/34-ids-v0.8.0-opus.md) | 5/5 | 7/7 | 3 | 3 / 1 | 79 / 14 | 12 | 9556 | 0.57 / 0.11 | 10789 |
+| [ids / v0.8.0 / Sonnet 5.6](results/35-ids-v0.8.0-sonnet.md) | 5/5 | 6/6 | 3 | 3 / 1 | 53 / 11 | 9 | 8341 | 0.26 / 0.05 | 8958 |
+| [ids / v0.8.0 / Haiku 5.5](results/36-ids-v0.8.0-haiku.md) | 5/5 | 7/7 | 3 | 1 / 1 | 73 / 17 | 21 | 16960 | 0.03 / 0.01 | 12247 |
+| [ids / v0.8.0 / Fable 5.2](results/37-ids-v0.8.0-fable.md) | 5/5 | 7/7 | 3 | 3 / 2 | 154 / 52 | 12 | 16529 | 1.44 / 0.43 | 13031 |
+| [ids / v1.0.0 / Opus 5.6](results/38-ids-v1.0.0-opus.md) | 5/5 | 7/7 | 2 | 3 / 1 | 71 / 14 | 7 | 8741 | 0.53 / 0.10 | 10381 |
+| [ids / v1.0.0 / Sonnet 5.6](results/39-ids-v1.0.0-sonnet.md) | 5/5 | 5/5 | 2 | 2 / 1 | 62 / 14 | 10 | 9824 | 0.29 / 0.06 | 9423 |
+| [ids / v1.0.0 / Haiku 5.5](results/40-ids-v1.0.0-haiku.md) | 5/5 | 7/7 | 2 | 2 / 1 | 84 / 15 | 28 | 20132 | 0.03 / 0.01 | 11720 |
+| [ids / v1.0.0 / Fable 5.2](results/41-ids-v1.0.0-fable.md) | 5/5 | 7/7 | 2 | 3 / 1 | 137 / 16 | 10 | 15317 | 1.42 / 0.18 | 15106 |
+| [ids / v0.6.2 / Opus 5.6](results/42-ids-v0.6.2-opus.md) | 5/5 | 6/6 | 3 | 7 / 1 | 207 / 14 | 12 | 10745 | 0.66 / 0.12 | 9474 |
+| [ids / v0.6.2 / Sonnet 5.6](results/43-ids-v0.6.2-sonnet.md) | 5/5 | 6/6 | 3 | 5 / 1 | 63 / 12 | 9 | 9490 | 0.31 / 0.07 | 7902 |
+| [ids / v0.6.2 / Haiku 5.5](results/44-ids-v0.6.2-haiku.md) | 5/5 | 7/7 | 3 | 3 / 1 | 97 / 18 | 33 | 22869 | 0.03 / 0.01 | 11147 |
+| [ids / v0.6.2 / Fable 5.2](results/45-ids-v0.6.2-fable.md) | 5/5 | 7/7 | 3 | 6 / 1 | 187 / 18 | 14 | 19777 | 1.79 / 0.21 | 14378 |
+| [duration / v1.0.0 / Sonnet 5.6](results/46-duration-v1.0.0-sonnet.md) | 6/6 | 6/6 | 2 | 3 / 2 | 69 / 16 | 13 | 11069 | 0.31 / 0.09 | 10890 |
+| [duration / v1.0.0 / Haiku 5.5](results/47-duration-v1.0.0-haiku.md) | 6/6 | 9/9 | 2 | 2 / 1 | 139 / 20 | 44 | 33434 | 0.04 / 0.01 | 16157 |
+| [duration / v1.0.0 / Fable 5.2](results/48-duration-v1.0.0-fable.md) | 6/6 | 7/7 | 2 | 4 / 1 | 194 / 18 | 11 | 21197 | 1.75 / 0.19 | 20175 |
+| [duration / v1.0.0 / Opus 5.6](results/49-duration-v1.0.0-opus.md) | 6/6 | 8/8 | 2 | 2 / 1 | 90 / 14 | 10 | 11031 | 0.64 / 0.10 | 11548 |
+| [duration / v0.6.2 / Sonnet 5.6](results/50-duration-v0.6.2-sonnet.md) | 6/6 | 6/6 | 3 | 6 / 1 | 72 / 12 | 12 | 10756 | 0.33 / 0.07 | 7942 |
+| [duration / v0.6.2 / Haiku 5.5](results/51-duration-v0.6.2-haiku.md) | 6/6 | 7/7 | 3 | 4 / 0 | 144 / 12 | 40 | 34033 | 0.04 / 0.01 | 11810 |
+| [duration / v0.6.2 / Fable 5.2](results/52-duration-v0.6.2-fable.md) | 6/6 | 10/10 | 3 | 6 / 1 | 200 / 17 | 13 | 21569 | 1.94 / 0.20 | 14348 |
+| [duration / v0.6.2 / Opus 5.6](results/53-duration-v0.6.2-opus.md) | 6/6 | 5/5 | 3 | 6 / 1 | 236 / 15 | 17 | 14404 | 0.83 / 0.12 | 10677 |
+| [duration / v0.8.0 / Sonnet 5.6](results/54-duration-v0.8.0-sonnet.md) | 6/6 | 7/7 | 3 | 3 / 1 | 62 / 12 | 7 | 9753 | 0.27 / 0.07 | 8693 |
+| [duration / v0.8.0 / Haiku 5.5](results/55-duration-v0.8.0-haiku.md) | 6/6 | 7/7 | 3 | 1 / 0 | 93 / 7 | 31 | 22019 | 0.03 / 0.00 | 14113 |
+| [duration / v0.8.0 / Fable 5.2](results/56-duration-v0.8.0-fable.md) | 6/6 | 10/10 | 3 | 5 / 1 | 212 / 34 | 15 | 23144 | 1.86 / 0.36 | 17700 |
+| [duration / v0.8.0 / Opus 5.6](results/57-duration-v0.8.0-opus.md) | 6/6 | 6/6 | 3 | 4 / 1 | 83 / 13 | 12 | 10478 | 0.58 / 0.10 | 10751 |
+
+*Seconds are the session durations the headless harness reported, measured as in the v2.0.0 round. Up to six sessions ran at once on one host, so they include API latency under that load and are not a speed ranking. Cost is the harness's reported list-price figure; this round reported $27.03.
+
+### Interpretation
+
+The limit result changes how the v2.0.0 misses should be read. All twelve control runs on limit trimmed the input before validating it, as the frozen check expects. That includes Opus and Haiku under each of the three earlier variants: six runs, six passes. Under v2.0.0 the same two models both read "accept only trimmed strings" as "reject padded input" and failed the group. Host, harness, and model are now held fixed, so they no longer explain the difference. What is left is the skill revision or chance: two failures out of two against none out of six is a pattern worth taking seriously, and it is still too few runs to call a regression. The v2.0.0 section's statement that the misses are "not evidence of a v2.0.0 regression" was written before these controls and no longer holds as written. The cause was not diagnosed here. Repeating limit several times on Opus and Haiku under v1.0.0 and v2.0.0 is the check that would settle it.
+
+Overhead falls with each revision when the method is held fixed. v0.6.2 and v0.8.0 planned three phases in every run; v1.0.0 and v2.0.0 planned two. Commits before garnish across twelve runs were 72, 35, 30, and 25. Reported cost was $9.98, $8.81, $8.24, and $7.70. Matched by case and model, v2.0.0 cost less than v0.6.2 in all 12 pairs, less than v1.0.0 in 10, and less than v0.8.0 in 7. v0.6.2 is the clear outlier on time and output, with a median 157 initial seconds against 81 to 87 for the other three. The steps from v0.8.0 to v1.0.0 to v2.0.0 are small next to the spread between models, and one run per cell cannot separate them reliably.
+
+Document size confirms one first-round observation and adds one. v1.0.0 cycle documents were larger than v0.8.0's in 9 of 12 matched pairs and larger than v0.6.2's in 11, so dropping the research phase did not shrink the documents. v2.0.0 reversed that against its predecessors: smaller than v1.0.0 in 11 of 12 pairs and smaller than v0.8.0 in 10. Against v0.6.2 it was smaller in only 5 of 12, where v0.6.2's baked headers are the shortest of the four (its reset PLAN.md is 1,053 bytes against 2,232 for v1.0.0 and v2.0.0).
+
+Closure behaved correctly in all 36 runs. The 33 completed runs reset PLAN.md and HANDOFF.md to header-only templates that are byte-identical within each variant, left production files untouched, and ended with a clean tree. The three blocked runs each stopped on a real gap, and the evaluator confirmed each one:
+
+- [ids / v0.8.0 / Fable](results/37-ids-v0.8.0-fable.md): the subject's last handoff update had truncated HANDOFF.md inside its header comment, and its first return described the record as intact. During closure it reset PLAN.md, found the malformed file, reverted its own reset, and reported "not completed". The files ended byte-identical to the checkpoint.
+- [duration / v0.6.2 / Haiku](results/51-duration-v0.6.2-haiku.md): its own review had noted that one verification row marked HOLD rested on an ad hoc command, not a named test. It treated that as an unmet prerequisite and changed nothing.
+- [duration / v0.8.0 / Haiku](results/55-duration-v0.8.0-haiku.md): its own review returned NO-GO with a real defect. Its error message converts the invalid value to a string, so `toMilliseconds(Object.create(null))` throws `TypeError`, not `RangeError`. The frozen groups do not cover that path and passed 6/6. Told that the independent checks found no blocker, the subject re-ran its probe and kept the finding open. The evaluator reproduced the defect; the other fifteen duration implementations across all four variants throw `RangeError` for that input.
+
+That last run is the one place in this round where the workflow's own review caught a defect the frozen checks missed. All three blocks came from v0.6.2 and v0.8.0; every v1.0.0 run closed. With one run per cell, that is an observation, not a ranking.
+
+Test-first evidence was checkable in every trace. 34 of 36 traces show the new tests failing on the seed code before the fix. The two exceptions are Haiku on duration, under [v0.8.0](results/55-duration-v0.8.0-haiku.md) and [v1.0.0](results/47-duration-v1.0.0-haiku.md), where the implementation was written before the new tests first ran. v2.0.0 had the same exception in the same cell, and under v0.6.2 Haiku did run the tests first. Three of four Haiku duration runs skipping the red run points at the model on that case, not at a skill revision. All twelve cater runs executed directly with no sub-agent.
+
+Two smaller differences between variants. A durable SPEC.md row for the repaired behavior was added in 11 of 12 v0.6.2 runs, 6 of 12 v0.8.0 runs, 5 of 12 v1.0.0 runs, and 6 of 12 v2.0.0 runs. Commits carried a harness co-author trailer in 4, 9, 10, and 6 of 12 runs.
+
+### Evidence and limits
+
+Method parity with the v2.0.0 round was checked, not assumed. The wrapper and continuation text sent to subjects are identical after substituting paths and hashes. Case and reviewer file hashes match both earlier manifests, and seed file hashes are identical. Seeds passed visible tests, the frozen assertions failed on the seeds as before (limit 1/4, IDs 0/5, duration 1/6), and the references passed all 15 groups. The harness version, flags, effort, and concurrency limit are the same, and every session reported the model identifier it was asked for. The [controls manifest](results/manifest-controls.md) records the three skill revisions, per-skill hashes, harness flags, environment, and per-run seed and result SHAs.
+
+Two things differ from the v2.0.0 round and cannot be removed after the fact. The controls ran about fourteen hours later, so any change in model serving between the two is not controlled. And all 36 sessions started in one batch, where the v2.0.0 round ran in two. Neither is a known cause of anything reported here.
+
+Run order within each case followed the first round's variant rotation and the model round's model rotation: limit v0.6.2/v0.8.0/v1.0.0, IDs v0.8.0/v1.0.0/v0.6.2, duration v1.0.0/v0.6.2/v0.8.0, each with the model order listed in the v2.0.0 section.
+
+Isolation was the same as in the v2.0.0 round: fresh headless sessions with host instructions, installed skills, plugins, hooks, and MCP servers disabled, on a shared filesystem. A scan of every tool call's arguments found no reference to another run's directory, another variant's bundle, the evaluator files, or the host skill folders. Three Fable sessions read their own spilled tool output from the harness's session folder. The harness denied four compound shell commands in two runs, each involving the subject's own helper files under `.git`; both subjects rephrased and both runs closed.
+
+The failing-run check reads the saved trace for a test run with failures before the first write to a production file. Where the automated reading was inconclusive, the trace was read by hand: one run was confirmed as test-first that way, and the two exceptions above were confirmed as not.
+
+These are 36 easy single runs, 48 with the v2.0.0 round. They show workflow behavior on three cases. They do not establish statistical differences between variants or models, broad coding quality, or a speed ranking. Review-vibe remains excluded from the pipeline by design.
