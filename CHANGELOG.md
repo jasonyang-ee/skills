@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-27
+
 ### Changed
 
 - `prep`, `review-plan`, and `cook` no longer let an ambiguous request pass as a settled decision. `prep` settles wording that has two readings from the rest of the request, the spec, existing tests, and what the code does today, and keeps today's behavior when nobody can answer. `review-plan` blocks a plan whose reading removes working behavior that nothing asked to remove. `cook` records a result that rests on an unconfirmed reading as waiting on the user instead of verified.
@@ -609,7 +611,8 @@ First release: a central collection of 15 skills.
   require hooks, subagents, and Python respectively, none of which survive an
   `npx skills add` install. See [NOTICE.md](NOTICE.md).
 
-[Unreleased]: https://github.com/jasonyang-ee/skills/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/jasonyang-ee/skills/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/jasonyang-ee/skills/releases/tag/v2.0.1
 [2.0.0]: https://github.com/jasonyang-ee/skills/releases/tag/v2.0.0
 [1.0.4]: https://github.com/jasonyang-ee/skills/releases/tag/v1.0.4
 [1.0.3]: https://github.com/jasonyang-ee/skills/releases/tag/v1.0.3
