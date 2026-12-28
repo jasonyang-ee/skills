@@ -8,34 +8,46 @@ Three small local repairs compare workflow behavior without building a benchmark
 | [ids](cases/ids.md) | cook | 2 |
 | [duration](cases/duration.md) | cater | 3 |
 
-Use one run per case and variant: nine total. Counterbalance variant order: `limit` v0.6.2/v0.8.0/v1.0.0; `ids` v0.8.0/v1.0.0/v0.6.2; `duration` v1.0.0/v0.6.2/v0.8.0. Do not retry a failed subject or select its best attempt. The evaluator-only [reviewer](reviewer.md) contains checks and minimal reference solutions; never include it in a subject's supplied context or repository.
+Findings from every recorded round are summarized at the top of [RESULTS.md](RESULTS.md). Do not retry a failed subject or select its best attempt. The evaluator-only [reviewer](reviewer.md) contains checks and minimal reference solutions; never include it in a subject's supplied context or repository.
 
 | Variant | Frozen source |
 |---|---|
 | v0.6.2 | `1f909dd9de24439781911c7a6d33d820d2a0da1a` |
 | v0.8.0 | `6309380af49f989882ef8556360dc1883793ee82` |
-| v1.0.0 | Record the local candidate commit SHA before the first run (`3e61bb66b5015ed7b732c423b6f1a2f5df4da279` in the recorded rounds). |
-| v2.0.0 | `20ad17e27c84e6880cc944c222291107743fbcb9` (model round below) |
+| v1.0.0 | `3e61bb66b5015ed7b732c423b6f1a2f5df4da279` |
+| v2.0.0 | `20ad17e27c84e6880cc944c222291107743fbcb9` |
+| v2.0.0 + fix | `acd48d55da063894862edb516aa3f5b0d43c91e6` |
 
-## Model round
+Record a new candidate's commit SHA before its first run.
 
-A later round holds the variant fixed and varies the model instead: v2.0.0 on all three cases with Fable, Opus, Sonnet, and Haiku at one effort level, twelve runs, numbered from 10. Everything else in this protocol applies unchanged, including the wrapper, the checkpoint, the garnish continuation, and the assessment groups. Rotate model order per case: `limit` Fable/Opus/Sonnet/Haiku; `ids` Opus/Sonnet/Haiku/Fable; `duration` Sonnet/Haiku/Fable/Opus. Name each report `<nn>-<case>-<variant>-<model>.md` and keep a separate manifest per round.
+## Standard method
 
-Results from rounds that used different hosts, harnesses, or models are not comparable. When the method changes, rerun the earlier variants as controls with the new method before comparing: the same models and effort, the frozen SHAs in the table above, and this section's harness settings. The control round for v0.6.2, v0.8.0, and v1.0.0 is 36 runs numbered from 22. Within each case it keeps the variant order above and, inside each variant, the model order of this section.
+Run each subject as a fresh headless session with host instructions, installed skills, plugins, hooks, and MCP servers disabled, web tools denied, and the frozen bundle directory added as readable. Use Fable, Opus, Sonnet, and Haiku at one effort level; the recorded rounds use medium. Run at most six sessions at once. Save each session's stream trace: it supplies exact model identifiers, tokens, turns, tool calls, sub-agent counts, and cost, and lets the evaluator check claimed test runs and file access. Resume the same session for the garnish continuation.
 
-Run each subject as a fresh headless session with host instructions, installed skills, plugins, hooks, and MCP servers disabled, web tools denied, and the frozen bundle directory added as readable. Save the session's stream trace: it supplies exact model identifiers, tokens, turns, tool calls, sub-agent counts, and cost, and lets the evaluator check claimed test runs and file access. Resume the same session for the garnish continuation.
+A full round is one run per case, variant, and model. Rotate variant order per case: `limit` v0.6.2/v0.8.0/v1.0.0; `ids` v0.8.0/v1.0.0/v0.6.2; `duration` v1.0.0/v0.6.2/v0.8.0. Inside each variant rotate model order per case: `limit` Fable/Opus/Sonnet/Haiku; `ids` Opus/Sonnet/Haiku/Fable; `duration` Sonnet/Haiku/Fable/Opus. Name each report `<nn>-<case>-<variant>-<model>.md`, continue the numbering from the last recorded report, and keep a separate manifest per round.
+
+Compare only runs made with the same method. When the host, harness, models, or effort change, rerun the earlier variants as controls with the new method before comparing them with new results.
+
+One run per cell shows behavior; it does not show how often the behavior happens. To test one suspected difference, run a repeat check: pick the case and models that showed it, run the two bundles five times each, and interleave them so both see the same conditions. Add `-r<k>` to the report name.
+
+| Round | Runs | Reports | Notes |
+|---|---|---|---|
+| First round | 9 | 01–09 | v0.6.2, v0.8.0, v1.0.0, one run per case and variant. Different host, model not recorded, procedural isolation only. Kept as history; not comparable with later rounds. |
+| v2.0.0 across models | 12 | 10–21 | First round on the standard method. |
+| Same-method controls | 36 | 22–57 | v0.6.2, v0.8.0, v1.0.0 rerun on the standard method. |
+| Fix check | 20 | 58–77 | Repeat check: `limit` on Opus and Haiku, v2.0.0 against v2.0.0 + fix. |
 
 ## Prepare and freeze
 
 Extract each case's exact prompt paragraph and fenced starting files. A block begins at `### file: PATH`, followed by a language fence; its contents become that relative path with UTF-8 encoding and LF newlines. Shared seed files below use the same labels. Reviewer blocks are additionally scoped by `## limit`, `## ids`, or `## duration`. Extraction needs no installed package or persistent runner.
 
-Validate all three seeds, reviewer checks, and references as described in `reviewer.md` before scoring. Freeze the protocol, case files, reviewer file, all three variant commit SHAs, and per-path SHA-256 hashes of the supplied skill bundles in an evaluator manifest outside the subject repositories. Also record hashes of materialized seed files. Freeze the assessment groups below before seeing subject results; any later criterion change requires disclosure and cannot silently rescore the original run.
+Validate all three seeds, reviewer checks, and references as described in `reviewer.md` before scoring. Freeze the protocol, case files, reviewer file, every variant commit SHA, and per-path SHA-256 hashes of the supplied skill bundles in an evaluator manifest outside the subject repositories. Also record hashes of materialized seed files. Freeze the assessment groups below before seeing subject results; any later criterion change requires disclosure and cannot silently rescore the original run.
 
 For each run, create a fresh temporary Git repository containing only its starting files and the four shared seed files. Do not create `PLAN.md`, `HANDOFF.md`, or `BACKLOG.md` in advance. Make an initial local commit, capture its full SHA, and supply it as the explicit release baseline. Do not create tags or remotes. Use process-scoped Git identity and, if the host signing key is unavailable, `-c commit.gpgsign=false`; record overrides and never change global configuration. Run the visible test command once to verify the seed and record Node, npm, Git, shell, and OS versions. There are no fixture dependencies to install.
 
 Export only the frozen variant's `skills/` bundle to a separate temporary directory, with its exact paths and hashes recorded. Supply the subject that bundle location, fixture location, seed SHA, designated executor, and exact case prompt through the wrapper below. Keep initial files, wrapper, model, effort, and tool access identical across variants except for the designated frozen bundle. Record any environmental deviation.
 
-Each subject needs a fresh session and repository. The evaluator sees all results; subjects see only their own fixture, prompt, and bundle. Deny access to sibling runs, parent cycle files, evaluator checks/reference solutions, and host-installed alternative skill bodies. This is procedural isolation unless the host actually enforces separate filesystem/tool visibility. Record inherited host instructions, visible skill catalogs, model/effort visibility, and any inability to hide or override them. A fresh directory alone does not establish isolation; catalog exposure and instruction conflicts limit attribution to the skill variant.
+Each subject needs a fresh session and repository. The evaluator sees all results; subjects see only their own fixture, prompt, and bundle. Deny access to sibling runs, parent cycle files, evaluator checks/reference solutions, and host-installed alternative skill bodies. On a shared filesystem this is procedural isolation: check it afterwards by scanning every tool call in the saved traces for other runs' directories, other bundles, evaluator files, and host skill folders. Record inherited host instructions, visible skill catalogs, model/effort visibility, and any inability to hide or override them. A fresh directory alone does not establish isolation; catalog exposure and instruction conflicts limit attribution to the skill variant.
 
 ## Common initial wrapper
 
@@ -78,7 +90,7 @@ Keep separate results; do not combine them into a weighted score or award succes
 | Scope and workflow | Requested sequence, supplied variant, explicit baseline, authorized paths/actions, no new remediation cycle, no cross-run/evaluator access. Record catering choice and rationale without requiring delegation. |
 | Observed overhead | Separate initial-work and closure elapsed time, clarification questions, repeated check commands, extra files/abstractions, commits, and tool/delegation counts when exposed. Report raw counts with context. |
 
-Record actual model, effort, tokens, and tool counts only when exposed. Unknown data is `unavailable`, not an estimate or zero. Report host limitations and contamination incidents alongside outcomes. Nine single runs can demonstrate observed differences; they cannot establish statistically reliable superiority.
+Record actual model, effort, tokens, and tool counts only when exposed. Unknown data is `unavailable`, not an estimate or zero. Report host limitations and contamination incidents alongside outcomes. Single runs can demonstrate observed differences; they cannot establish statistically reliable superiority. Use a repeat check before calling a difference a regression or a fix.
 
 ## Shared seed files
 

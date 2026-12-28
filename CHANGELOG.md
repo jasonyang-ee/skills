@@ -14,7 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add a second benchmark round: the v2.0.0 skills on the three tiny cases with Fable, Opus, Sonnet, and Haiku. Results, twelve per-run reports, and a manifest are appended under `benchmark/`; the benchmark README describes how to run a model round.
-- Add same-method benchmark controls: v0.6.2, v0.8.0, and v1.0.0 rerun on the three tiny cases with the same four models, host, and harness as the v2.0.0 round, so all four versions can be compared in one table. Results, 36 per-run reports, and a manifest are appended under `benchmark/`. All 36 control runs passed every acceptance check, which makes the two v2.0.0 misses on the limit case worth a targeted repeat. The results also trace why those two runs did not close and propose three sentences of skill text to fix it; the skills themselves are unchanged.
+- Add same-method benchmark controls: v0.6.2, v0.8.0, and v1.0.0 rerun on the three tiny cases with the same four models, host, and harness as the v2.0.0 round, so all four versions can be compared in one table. All 36 control runs passed every acceptance check.
+- Add a benchmark fix check: the limit case on Opus and Haiku, five times each, under v2.0.0 and under the ambiguity fix above. v2.0.0 failed 5 of 10 runs; the fixed skills passed and closed 10 of 10 at the same cost.
+- `benchmark/RESULTS.md` now opens with a compact summary of every round, and `benchmark/README.md` describes the current method, how to run controls when the method changes, and how to run a repeat check. Per-run reports 22 to 77 and two manifests are added.
 
 ## [2.0.0] - 2026-12-26
 

@@ -117,7 +117,7 @@ Those skills are loaded by the main skills above, but can also be invoked direct
 
 ## Benchmark
 
-See [the tiny workflow benchmark](benchmark/README.md) for three small coding prompts and [the comparison results](benchmark/RESULTS.md) for old, current, and revised skills, plus a v2.0.0 round across Fable, Opus, Sonnet, and Haiku and same-method control runs of the three earlier versions, with independent checks and preserved run evidence.
+See [the tiny workflow benchmark](benchmark/README.md) for three small coding prompts and [the comparison results](benchmark/RESULTS.md) for old, current, and revised skills, plus a v2.0.0 round across Fable, Opus, Sonnet, and Haiku same-method control runs of the three earlier versions, and a repeat check of one fix, with independent checks and preserved run evidence.
 
 ## License
 

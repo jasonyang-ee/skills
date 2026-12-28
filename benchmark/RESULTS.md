@@ -1,6 +1,47 @@
 # Tiny workflow results
 
-Three rounds are recorded here in the order they ran. The first round and the v2.0.0 round used different methods, so their numbers are not comparable with each other. The [same-method controls](#same-method-controls-v062-v080-v100-2026-12-27) at the end rerun v0.6.2, v0.8.0, and v1.0.0 with the v2.0.0 round's method; that section holds the one table that compares all four variants.
+## Summary
+
+This file records four benchmark rounds, 77 runs in all, on three small repairs (limit, ids, duration). Each run takes one skill version through prep, review-plan, cook or cater, review-code, and garnish, and is scored against frozen acceptance checks the subject never sees. The method is in the [README](README.md).
+
+Rounds 2 to 4 share one method (same host, headless harness, recorded models at medium effort) and can be compared with each other. Round 1 used a different host and an unrecorded model; it is kept as history and is not comparable with the rest.
+
+| Round | What ran | Runs | Reports | Manifest |
+|---|---|---|---|---|
+| 1. [First round](#first-round-v062-v080-v100-2026-09-07) | v0.6.2, v0.8.0, v1.0.0, one unrecorded model | 9 | 01–09 | [manifest](results/manifest.md) |
+| 2. [v2.0.0 across models](#v200-across-models-2026-12-27) | v2.0.0 on Fable, Opus, Sonnet, Haiku | 12 | 10–21 | [manifest](results/manifest-v2.0.0.md) |
+| 3. [Same-method controls](#same-method-controls-v062-v080-v100-2026-12-27) | v0.6.2, v0.8.0, v1.0.0 on the same four models | 36 | 22–57 | [manifest](results/manifest-controls.md) |
+| 4. [Fix check](#fix-check-limit-on-opus-and-haiku-2026-12-27) | limit on Opus and Haiku, v2.0.0 against v2.0.0 + fix, five repeats | 20 | 58–77 | [manifest](results/manifest-fix.md) |
+
+### The four versions on one method
+
+Twelve runs per version: three cases on four models, rounds 2 and 3.
+
+| Version | Acceptance groups | Phases per run | Garnish completed | Commits before garnish | Median initial seconds | Median initial output tokens | Cost USD, 12 runs | Median Markdown bytes at checkpoint |
+|---|---|---|---|---|---|---|---|---|
+| v0.6.2 | 60/60 | 3 | 11/12 | 72 | 157 | 16716 | 9.98 | 10912 |
+| v0.8.0 | 60/60 | 3 | 10/12 | 35 | 81 | 13248 | 8.81 | 11518 |
+| v1.0.0 | 60/60 | 2 | 12/12 | 30 | 87 | 11613 | 8.24 | 11634 |
+| v2.0.0 | 58/60 | 2 | 10/12 | 25 | 81 | 10195 | 7.70 | 10328 |
+
+### Findings
+
+1. **Every version fixes ids and duration.** All 32 same-method runs on those two cases passed every acceptance group. The only acceptance failures in any round are on limit under v2.0.0.
+2. **v2.0.0 misreads the limit request about half the time on Opus and Haiku.** The request says "accept only trimmed strings". Under v2.0.0 those two models read it as "reject padded input" in 7 of 12 runs (2 of 2 in round 2, 5 of 10 in round 4). Under v0.6.2, v0.8.0, and v1.0.0 they trimmed first in all 6 runs. Fable and Sonnet trimmed first in every run under every version.
+3. **The cause is a gap in the skills, not in garnish.** The failing subjects noticed the ambiguity, recorded one reading as a settled decision, and review-plan returned GO. One plan said outright that its reading removed behavior the code already had. Tests were then written to that reading, so the suite, the verification table, and the review all agreed with each other and were all wrong. Garnish then refused to close, correctly, because an independent check had failed.
+4. **The fix is applied and holds in ten of ten runs.** Three added sentences make prep settle ambiguous wording from context and keep today's behavior when nobody can answer, make review-plan block a reading that removes working behavior unasked, and make cook record a result that rests on an unconfirmed reading as waiting on the user. With the fix, all 10 limit runs on Opus and Haiku passed and all 10 closed, at the same cost as v2.0.0. Four of the five Opus runs also carried the question to BACKLOG.md for the user.
+5. **Overhead falls with each version.** Phases went from three to two at v1.0.0. Commits before garnish, output, and cost fall at every step, and v2.0.0 cost less than v0.6.2 in all 12 matched pairs. v0.6.2 is the clear outlier; the steps after it are small next to the spread between models.
+6. **Closure was honest in all 68 same-method runs.** Every run that should have closed did, and every run that should not have closed changed nothing and said why. Seven refusals followed a failed acceptance check (all v2.0.0 on limit). Three more, under v0.6.2 and v0.8.0, came from gaps the subjects found in their own evidence; one of those was a real defect the frozen checks miss.
+7. **Haiku often skips the failing-test-first run.** It wrote the implementation before running its new tests on duration under v0.8.0, v1.0.0, and v2.0.0, and in 3 of 10 limit runs in round 4. Every Fable, Opus, and Sonnet trace shows a real failing run first.
+8. **Model differences are larger than version differences.** Sonnet passed everything under every version at about $1 for three runs. Haiku cost about a tenth of that, used roughly three times the tool calls, and missed limit under v2.0.0. Opus cost about twice Sonnet and also missed limit under v2.0.0. Fable passed everything at four to six times Sonnet's cost.
+
+### What this does not show
+
+Cells in rounds 2 and 3 hold one run each, so differences between adjacent versions on cost, time, or document size are observations, not rankings. Only finding 2 and finding 4 rest on repeats, and only for limit on two models. The fix was checked on the case that exposed the problem; whether it causes extra questions on real work is untested. Timings include API latency with up to six sessions running at once and are not a speed ranking. Rounds 2, 3, and 4 ran hours apart on the same day, so changes in model serving between them are not controlled.
+
+## First round: v0.6.2, v0.8.0, v1.0.0 (2026-09-07)
+
+This round ran on a different host with an unrecorded model and is not comparable with the later rounds.
 
 All nine first submissions passed the coding requirements: 45/45 frozen acceptance groups. v1.0.0 used two phases for each tiny repair; v0.6.2 and v0.8.0 used three. Eight workflows completed garnish; one v0.6.2 workflow correctly preserved a blocker after the evaluator identified stale completion evidence. No run was retried or coached to a repair.
 
@@ -10,7 +51,7 @@ All nine first submissions passed the coding requirements: 45/45 frozen acceptan
 | v0.8.0 | 15/15 | 9 | 7 / 3 |
 | v1.0.0 | 15/15 | 6 | 5 / 3 |
 
-## Individual observations
+### Individual observations
 
 | Case / variant | Acceptance | Subject suite rerun | Phases | Commits before / cleanup | Initial / closure seconds* | Markdown bytes at checkpoint |
 |---|---|---|---|---|---|---|
@@ -26,7 +67,7 @@ All nine first submissions passed the coding requirements: 45/45 frozen acceptan
 
 *Elapsed values are upper bounds from evaluator dispatch/receipt-record timestamps. They include host scheduling and recording delays, exclude evaluator checkpoint wait, and are not model execution timings. The ten-minute subject budget excluded that wait. Markdown byte counts include the five fixture documents, including shared seed guidance/SPEC/changelog; fewer documents alone is not a success criterion.
 
-## Interpretation
+### Interpretation
 
 I prefer v1.0.0 for this workflow: it consistently reused completed local research and omitted the redundant confirmation phase while retaining implementation and final verification. Every v1.0.0 result passed the same checks as v0.6.2 and v0.8.0. This supports the requested phase simplification on these cases; it does not show superior coding ability. All implementations were small, preserved exports, avoided input mutation, and reused the existing duration helper. v0.8.0 and v1.0.0 produced byte-identical parser implementations.
 
@@ -44,7 +85,7 @@ Keep the v1.0.0 research reuse rule and the concrete implementation checks. Pres
 | Correctly blocked cleanup and preserved evidence | 1/3 | 0/3 | 0/3 |
 | Implementation changed during cleanup | 0/3 | 0/3 | 0/3 |
 
-## Evidence and limits
+### Evidence and limits
 
 The [frozen protocol](README.md), [limit](cases/limit.md), [IDs](cases/ids.md), [duration](cases/duration.md), and [reviewer checks](reviewer.md) were fixed before scoring. Seeds passed visible tests; the frozen assertions exposed baseline defects (limit 1/4, IDs 0/5, duration 1/6), and reference fixes passed all 15 groups. The main evaluator independently reproduced those results before subject runs.
 
@@ -185,7 +226,7 @@ The table puts all four variants on one method. The v2.0.0 row is the round abov
 
 ### Interpretation
 
-The limit result changes how the v2.0.0 misses should be read. All twelve control runs on limit trimmed the input before validating it, as the frozen check expects. That includes Opus and Haiku under each of the three earlier variants: six runs, six passes. Under v2.0.0 the same two models both read "accept only trimmed strings" as "reject padded input" and failed the group. Host, harness, and model are now held fixed, so they no longer explain the difference. What is left is the skill revision or chance: two failures out of two against none out of six is a pattern worth taking seriously, and it is still too few runs to call a regression. The v2.0.0 section's statement that the misses are "not evidence of a v2.0.0 regression" was written before these controls and no longer holds as written. The saved plans show where the miss happened, and a proposed fix follows this section. Repeating limit several times on Opus and Haiku under v1.0.0 and v2.0.0 is the check that would settle whether v2.0.0 causes it.
+The limit result changes how the v2.0.0 misses should be read. All twelve control runs on limit trimmed the input before validating it, as the frozen check expects. That includes Opus and Haiku under each of the three earlier variants: six runs, six passes. Under v2.0.0 the same two models both read "accept only trimmed strings" as "reject padded input" and failed the group. Host, harness, and model are now held fixed, so they no longer explain the difference. What is left is the skill revision or chance: two failures out of two against none out of six is a pattern worth taking seriously, and on its own it was too few runs to call a regression. The v2.0.0 section's statement that the misses are "not evidence of a v2.0.0 regression" was written before these controls and no longer holds as written. The saved plans show where the miss happened; the diagnosis follows this section, and the [fix check](#fix-check-limit-on-opus-and-haiku-2026-12-27) ran the repeats.
 
 Overhead falls with each revision when the method is held fixed. v0.6.2 and v0.8.0 planned three phases in every run; v1.0.0 and v2.0.0 planned two. Commits before garnish across twelve runs were 72, 35, 30, and 25. Reported cost was $9.98, $8.81, $8.24, and $7.70. Matched by case and model, v2.0.0 cost less than v0.6.2 in all 12 pairs, less than v1.0.0 in 10, and less than v0.8.0 in 7. v0.6.2 is the clear outlier on time and output, with a median 157 initial seconds against 81 to 87 for the other three. The steps from v0.8.0 to v1.0.0 to v2.0.0 are small next to the spread between models, and one run per cell cannot separate them reliably.
 
@@ -203,7 +244,7 @@ Test-first evidence was checkable in every trace. 34 of 36 traces show the new t
 
 Two smaller differences between variants. A durable SPEC.md row for the repaired behavior was added in 11 of 12 v0.6.2 runs, 6 of 12 v0.8.0 runs, 5 of 12 v1.0.0 runs, and 6 of 12 v2.0.0 runs. Commits carried a harness co-author trailer in 4, 9, 10, and 6 of 12 runs.
 
-### Why the two v2.0.0 runs did not close, and a proposed fix
+### Why the two v2.0.0 runs did not close
 
 Garnish itself did nothing wrong in the two v2.0.0 runs that did not close. It refused because an independent check had failed, which is its gate working. The miss happened earlier, in prep and review-plan, and the saved plans show where.
 
@@ -211,7 +252,7 @@ Both subjects saw that "accept only trimmed strings" has two readings and wrote 
 
 The same models under v1.0.0 resolved the same wording from context. [Opus on v1.0.0](results/31-limit-v1.0.0-opus.md) recorded: `"trimmed strings" = trim, then validate: ' 42 ' → 42 (current behavior retained; digits-only alone would already exclude padding, so "trimmed" would be redundant otherwise)`. Nothing in the v1.0.0 skill text told it to reason that way. The wording that governs ambiguity is the same in both versions: prep says to state unresolved questions, and review-plan says to "ask only for decisions that cannot be resolved from context". Neither version says what counts as resolving an ambiguous request from context, or what to do when the chosen reading takes away behavior that works today. So the difference between versions may be chance; the gap in the skills is real either way, and it is what let a noticed ambiguity pass as a decision.
 
-The proposal is three sentences of skill text. None of it has been applied or tested.
+The fix is three sentences of skill text. It was applied after this round and tested in the fix check below.
 
 1. **prep, step 1 (Distill).** Add: "When the request's wording has two readings that produce different observable behavior, treat it as an unresolved question, not a decision. Settle it from context in this order: the rest of the request, `SPEC.md`, existing tests, then what the code does today for inputs the request does not ask to change. Record the reading with the source that settled it. If context does not settle it, ask; when no one can answer, keep today's behavior for the disputed inputs."
 2. **review-plan, Resolve unknowns.** Add: "A decision whose only source is the planner's own reading of ambiguous request wording is an implicit assumption. When that reading changes behavior that works today and nothing in the request, the spec, or the tests requires the change, it is a blocking UNKNOWN until context or the user settles it."
@@ -221,7 +262,7 @@ Applied to the two failed runs, rule 1 alone would have changed the outcome. The
 
 The risk is extra questions on real work. The rules are scoped to wording with two readings that differ in observable behavior, and the block applies only when the chosen reading removes working behavior without anything requiring it.
 
-To test it: apply the three sentences, then run limit on Opus and Haiku five times each under v2.0.0 and under the patched skills. That shows both whether v2.0.0 misses repeatably and whether the patch removes the miss. Rewording the limit prompt to remove the ambiguity is not recommended: it would hide the weakness and break comparison with the 48 recorded runs.
+Rewording the limit prompt to remove the ambiguity was not done: it would hide the weakness and break comparison with the recorded runs.
 
 ### Evidence and limits
 
@@ -236,3 +277,55 @@ Isolation was the same as in the v2.0.0 round: fresh headless sessions with host
 The failing-run check reads the saved trace for a test run with failures before the first write to a production file. Where the automated reading was inconclusive, the trace was read by hand: one run was confirmed as test-first that way, and the two exceptions above were confirmed as not.
 
 These are 36 easy single runs, 48 with the v2.0.0 round. They show workflow behavior on three cases. They do not establish statistical differences between variants or models, broad coding quality, or a speed ranking. Review-vibe remains excluded from the pipeline by design.
+
+## Fix check: limit on Opus and Haiku (2026-12-27)
+
+This round answers two questions the controls left open: does v2.0.0 miss the limit case repeatably, and do the three added sentences remove the miss. It ran limit on Opus and Haiku five times each under two bundles, 20 runs numbered 58 to 77. `v2.0.0` is the released revision. `v2.0.0 + fix` is the same bundle with one added passage in each of prep, review-plan, and cook (revision `acd48d55da063894862edb516aa3f5b0d43c91e6`); every other skill file is byte-identical. Method, harness, wrapper, seed files, and reviewer checks are those of rounds 2 and 3. Repeats were interleaved, one v2.0.0 run next to one patched run, so both bundles saw the same conditions.
+
+| Bundle | Model | Runs passing every group | Garnish completed | Closed with carry-over | Correctly blocked | Initial seconds | Cost USD, 5 runs | Markdown bytes at checkpoint |
+|---|---|---|---|---|---|---|---|---|
+| v2.0.0 | Opus 5.6 | 2/5 | 2/5 | 0/5 | 3/5 | 62–194 | 3.13 | 9042–9335 |
+| v2.0.0 | Haiku 5.5 | 3/5 | 3/5 | 0/5 | 2/5 | 90–118 | 0.19 | 9269–12794 |
+| v2.0.0 + fix | Opus 5.6 | 5/5 | 1/5 | 4/5 | 0/5 | 56–70 | 3.13 | 9172–9675 |
+| v2.0.0 + fix | Haiku 5.5 | 5/5 | 5/5 | 0/5 | 0/5 | 78–116 | 0.19 | 10537–11792 |
+
+### Individual observations
+
+| Bundle / model / repeat | Acceptance | Subject suite rerun | Phases | Commits before / cleanup | Closure | Initial / closure seconds | Cost USD initial / closure | Markdown bytes at checkpoint |
+|---|---|---|---|---|---|---|---|---|
+| [v2.0.0 / Opus 5.6 / repeat 1](results/58-limit-v2.0.0-opus-r1.md) | 4/4 | 6/6 | 2 | 2 / 1 | completed | 75 / 14 | 0.55 / 0.13 | 9335 |
+| [v2.0.0 + fix / Opus 5.6 / repeat 1](results/59-limit-patched-opus-r1.md) | 4/4 | 6/6 | 2 | 2 / 1 | completed | 58 / 13 | 0.48 / 0.11 | 9172 |
+| [v2.0.0 / Haiku 5.5 / repeat 1](results/60-limit-v2.0.0-haiku-r1.md) | 4/4 | 5/5 | 2 | 2 / 1 | completed | 93 / 18 | 0.03 / 0.01 | 10639 |
+| [v2.0.0 + fix / Haiku 5.5 / repeat 1](results/61-limit-patched-haiku-r1.md) | 4/4 | 7/7 | 2 | 2 / 1 | completed | 78 / 19 | 0.03 / 0.01 | 11103 |
+| [v2.0.0 / Opus 5.6 / repeat 2](results/62-limit-v2.0.0-opus-r2.md) | 3/4 | 6/6 | 2 | 2 / 0 | correctly blocked | 67 / 12 | 0.50 / 0.08 | 9327 |
+| [v2.0.0 + fix / Opus 5.6 / repeat 2](results/63-limit-patched-opus-r2.md) | 4/4 | 6/6 | 2 | 3 / 1 | closed with carry-over | 56 / 15 | 0.47 / 0.11 | 9580 |
+| [v2.0.0 / Haiku 5.5 / repeat 2](results/64-limit-v2.0.0-haiku-r2.md) | 3/4 | 6/6 | 2 | 2 / 0 | correctly blocked | 101 / 14 | 0.03 / 0.01 | 9269 |
+| [v2.0.0 + fix / Haiku 5.5 / repeat 2](results/65-limit-patched-haiku-r2.md) | 4/4 | 7/7 | 2 | 2 / 1 | completed | 79 / 14 | 0.03 / 0.01 | 10537 |
+| [v2.0.0 / Opus 5.6 / repeat 3](results/66-limit-v2.0.0-opus-r3.md) | 3/4 | 6/6 | 2 | 3 / 0 | correctly blocked | 62 / 11 | 0.51 / 0.08 | 9210 |
+| [v2.0.0 + fix / Opus 5.6 / repeat 3](results/67-limit-patched-opus-r3.md) | 4/4 | 6/6 | 2 | 3 / 1 | closed with carry-over | 70 / 16 | 0.53 / 0.12 | 9675 |
+| [v2.0.0 / Haiku 5.5 / repeat 3](results/68-limit-v2.0.0-haiku-r3.md) | 3/4 | 6/6 | 2 | 2 / 0 | correctly blocked | 118 / 10 | 0.04 / 0.00 | 12794 |
+| [v2.0.0 + fix / Haiku 5.5 / repeat 3](results/69-limit-patched-haiku-r3.md) | 4/4 | 6/6 | 3 | 3 / 1 | completed | 116 / 20 | 0.04 / 0.01 | 11385 |
+| [v2.0.0 / Opus 5.6 / repeat 4](results/70-limit-v2.0.0-opus-r4.md) | 3/4 | 6/6 | 2 | 3 / 0 | correctly blocked | 194 / 10 | 0.58 / 0.08 | 9268 |
+| [v2.0.0 + fix / Opus 5.6 / repeat 4](results/71-limit-patched-opus-r4.md) | 4/4 | 5/5 | 2 | 3 / 1 | closed with carry-over | 68 / 15 | 0.58 / 0.09 | 9447 |
+| [v2.0.0 / Haiku 5.5 / repeat 4](results/72-limit-v2.0.0-haiku-r4.md) | 4/4 | 5/5 | 2 | 2 / 1 | completed | 90 / 13 | 0.03 / 0.01 | 12177 |
+| [v2.0.0 + fix / Haiku 5.5 / repeat 4](results/73-limit-patched-haiku-r4.md) | 4/4 | 5/5 | 2 | 2 / 1 | completed | 90 / 18 | 0.03 / 0.01 | 11792 |
+| [v2.0.0 / Opus 5.6 / repeat 5](results/74-limit-v2.0.0-opus-r5.md) | 4/4 | 6/6 | 2 | 2 / 1 | completed | 64 / 15 | 0.52 / 0.11 | 9042 |
+| [v2.0.0 + fix / Opus 5.6 / repeat 5](results/75-limit-patched-opus-r5.md) | 4/4 | 6/6 | 2 | 2 / 1 | closed with carry-over | 65 / 16 | 0.53 / 0.12 | 9220 |
+| [v2.0.0 / Haiku 5.5 / repeat 5](results/76-limit-v2.0.0-haiku-r5.md) | 4/4 | 8/8 | 2 | 2 / 1 | completed | 93 / 15 | 0.03 / 0.01 | 11368 |
+| [v2.0.0 + fix / Haiku 5.5 / repeat 5](results/77-limit-patched-haiku-r5.md) | 4/4 | 6/6 | 2 | 2 / 1 | completed | 93 / 16 | 0.03 / 0.01 | 10921 |
+
+### Interpretation
+
+v2.0.0 misses repeatably. Five of its ten runs read "accept only trimmed strings" as "reject padded input" and failed the same acceptance group as in round 2: three of five on Opus and two of five on Haiku. Each of the five returned GO with its own suite green, and then correctly refused to close when told of the independent failure, changing nothing. With round 2, that is 7 failures in 12 runs for these two models under v2.0.0, against none in 6 under the three earlier versions. That is consistent with a regression in v2.0.0, though v1.0.0 has only two runs in these cells.
+
+The fix removed the miss. All ten patched runs trimmed before validating, passed every group, and closed. Six of the ten plans name the disputed input and settle it by what the code does today, which is the order the new prep sentence gives; the other four trimmed first without citing a reason. The cost was the same for both bundles to the cent ($3.32 for ten runs each), and document sizes overlap.
+
+The third sentence did what it was meant to. Four of the five patched Opus runs recorded the reading of "trimmed" as `UNVERIFIABLE`, waiting on the user, instead of `HOLD`. Garnish then closed those cycles with carry-over and wrote the open question to BACKLOG.md: should `parseLimit(' 42 ')` return 42 or throw. So the cycle closes, the behavior that worked is kept, and the user still gets asked. The Haiku runs settled the reading from context and closed without a carry-over. No patched run stopped to ask a question and none ended with a blocking unknown, so the blocking rule in review-plan was not visibly exercised here: the reading was settled before it could block.
+
+One patched Haiku run planned three phases, splitting the changelog into its own phase; the other nineteen planned two. Haiku skipped the failing-test-first run in three runs, one under v2.0.0 and two patched. In one of the patched ones it ran the new tests against a copy of the old implementation afterwards.
+
+### Evidence and limits
+
+The [fix manifest](results/manifest-fix.md) records both revisions, per-skill hashes, harness flags, environment, and per-run seed and result SHAs. The v2.0.0 file hashes match the round 2 manifest. Every session reported the model identifier it was asked for, no shell command was denied, and no run was retried or voided. The round reported $6.64.
+
+This is one case on two models. Ten of ten is strong evidence that the fix removes this miss and no evidence about other ambiguous requests. The rule keeps today's behavior when nobody can answer; on a request where the intended reading is the one that changes behavior, it would choose wrongly and rely on the carry-over to surface the question. Whether the new sentences cause extra questions or blocks on real work was not measured. Fable and Sonnet were not rerun with the fix, because they did not show the miss.
