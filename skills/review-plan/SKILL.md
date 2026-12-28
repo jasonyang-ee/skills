@@ -16,7 +16,7 @@ Review before `cook` or `cater`, after NO-GO fixes, or after material changes to
 
 ## Resolve unknowns
 
-Find explicit `?` items and implicit assumptions that affect implementation, phase boundaries, or verification. Inspect relevant repository files/tests for local questions and current primary sources for external APIs, versions, or behavior; do not approve deferred research without examining the evidence needed for the next work. Ask only for decisions that cannot be resolved from context; continue independent review.
+Find explicit `?` items and implicit assumptions that affect implementation, phase boundaries, or verification. Inspect relevant repository files/tests for local questions and current primary sources for external APIs, versions, or behavior; do not approve deferred research without examining the evidence needed for the next work. Ask only for decisions that cannot be resolved from context; continue independent review. A decision whose only source is the planner's own reading of ambiguous request wording is an implicit assumption. When that reading changes behavior that works today and nothing in the request, the spec, or the tests requires the change, it is a blocking UNKNOWN until context or the user settles it.
 
 Keep a short prior-research record in `PLAN.md` existing assets: the decisions the plan rests on, each with its source (a path, or a URL with the date checked), the commit or date it was gathered, and open unknowns with the work each blocks. Route only durable findings to `SPEC.md §R`. Update affected steps with confirmed facts. Research must precede dependent coding, but a numbered research phase is optional when this record covers the scope.
 

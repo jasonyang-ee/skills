@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `prep`, `review-plan`, and `cook` no longer let an ambiguous request pass as a settled decision. `prep` settles wording that has two readings from the rest of the request, the spec, existing tests, and what the code does today, and keeps today's behavior when nobody can answer. `review-plan` blocks a plan whose reading removes working behavior that nothing asked to remove. `cook` records a result that rests on an unconfirmed reading as waiting on the user instead of verified.
+
 ### Added
 
 - Add a second benchmark round: the v2.0.0 skills on the three tiny cases with Fable, Opus, Sonnet, and Haiku. Results, twelve per-run reports, and a manifest are appended under `benchmark/`; the benchmark README describes how to run a model round.

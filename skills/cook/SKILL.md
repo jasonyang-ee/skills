@@ -40,7 +40,7 @@ Work as the single main agent; do not delegate. Complete all eligible phases unl
 
 In the final phase, verify the cycle goal, each acceptance criterion, and the spec rows the cycle touched. Run the required repository suite and record a nonempty `HOLD`/`VIOLATE`/`UNVERIFIABLE` table with evidence through `handoff`. Use one row per goal, criterion, or spec row, grouping items proven by the same check; do not add a row per task, because ticks already record tasks. A failure reopens affected work and invalidates its earlier completion evidence until corrected and checked again.
 
-A check that cannot run in this session because it waits on something outside it is a carry-over: record it as `UNVERIFIABLE` with the exact check, what it waits on, and the commit it applies to. Carry-overs do not keep the cycle open. A `VIOLATE` row, an unfinished task, or a check that could run now does.
+A check that cannot run in this session because it waits on something outside it is a carry-over: record it as `UNVERIFIABLE` with the exact check, what it waits on, and the commit it applies to. Carry-overs do not keep the cycle open. A `VIOLATE` row, an unfinished task, or a check that could run now does. A row that rests on an unconfirmed reading of the request is `UNVERIFIABLE`, waiting on the user's confirmation, not `HOLD`; tests written to that reading do not confirm it.
 
 Mark the final verification task `x` after its checks and evidence table are complete, then let `handoff` set the cycle to `done`. Tests passing alone do not establish that every requirement was checked. When the request asked to close the cycle as well (for example "then garnish"), load `garnish` and continue; otherwise recommend `/garnish`.
 
